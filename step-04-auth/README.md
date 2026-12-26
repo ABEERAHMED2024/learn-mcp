@@ -168,15 +168,17 @@ Read Better Auth's SSO plugin docs and the "sign in with your company (SSO)" sec
 
 > Gdansk Marine Supplies sells rope, paint and engine parts to ships in Poland. Its 60 people work in three shifts and use Stockroom's notes through Claude. At the end of a shift they write notes for the people who come next, and those people often correct them.
 >
-> All 60 have a work account in Okta, and nobody else has one. The IT team closes an account on a person's last day. Stockroom keeps its own list of members. Its server looks at that list on every call. It asks Okta only when a person signs in, and a sign-in is good for seven days. An access token lasts ten minutes and is renewed without a new sign-in.
+> All 60 have a work account in Okta, and nobody else has one. The IT team closes an account on a person's last day. Stockroom keeps its own list of members, and its server looks at that list on every call.
+>
+> Today people sign in through Okta in the browser, and then approve the app. Stockroom asks Okta only at that moment, and a sign-in is good for seven days. An access token lasts ten minutes and is renewed without a new sign-in. The next version will change how people connect.
 >
 > **Constraints**
 >
-> 1. The IT team decides once, for everyone, which AI apps may use Stockroom. No member of staff should be asked to approve anything.
+> 1. In the next version, the IT team decides once, for everyone, which AI apps may use Stockroom. No member of staff is then asked to approve anything.
 > 2. A new person must be able to use the notes from the first hour.
 > 3. Only the office manager, Ewa, changes the list of members by hand. She does this on the last day of each month.
 
-**1.** What should happen when a member of staff connects Claude to Stockroom for the first time? *Choose one.*
+**1.** In the next version, what should happen when a member of staff connects Claude to Stockroom for the first time? *Choose one.*
 
 - **A.** Sign-in at Okta, and then a consent screen from Stockroom
 - **B.** Sign-in with a Stockroom password, and then a consent screen
@@ -197,7 +199,7 @@ Read Better Auth's SSO plugin docs and the "sign in with your company (SSO)" sec
 - **C.** `org:<orgId>:note:<noteId>`
 - **D.** `org:<orgId>:user:<userId>:note:<noteId>`
 
-**4.** Marek's last day is Tuesday the 9th. He last signed in on Monday the 8th, and Claude on his own phone is still connected. What ends his access to the notes? *Choose one.*
+**4.** The next version is not online yet. Marek's last day is Tuesday the 9th. He last signed in on Monday the 8th, and Claude on his own phone is still connected. What ends his access to the notes? *Choose one.*
 
 - **A.** Ewa's next change to Stockroom's list of its members
 - **B.** The end of his access token, ten minutes after work
@@ -253,7 +255,7 @@ Read Better Auth's SSO plugin docs and the "sign in with your company (SSO)" sec
 - **A.** A 200 response with an error message in the tool result asking the user to paste an access key
 - **B.** A 401 response whose `WWW-Authenticate` header points to the server's protected-resource metadata
 - **C.** A 403 response with a link to the login page in the body, which the client opens in a new tab
-- **D.** A redirect to the authorization server's login page, which the client follows to sign the user in
+- **D.** A redirect to the authorization server's login page, which the client then follows to sign the user in
 
 **10.** A server receives a valid, unexpired token whose audience is a different MCP server run by the same company. What should it do? *Choose one.*
 
@@ -262,40 +264,40 @@ Read Better Auth's SSO plugin docs and the "sign in with your company (SSO)" sec
 - **C.** Refuse it, because a token must have been issued for this server's own resource
 - **D.** Forward it to the other server and return that server's answer to the client
 
-**11.** In the Code tab, a learner adding Better Auth wants to see every file change as a diff and accept or reject it before it lands, and to be asked before any command runs. Which permission mode fits? *Choose one.*
+**11.** Claude is adding sign-in to a server. It edits files that are under git, runs `npm test` often, and sometimes runs `cf` commands that change a database online. The learner reads the whole diff before each commit. They now click "yes" to every question without reading it. Which permissions fit best? *Choose one.*
 
-- **A.** Accept edits, which shows each diff first and waits for the learner to approve it
-- **B.** Manual, which asks before editing files or running commands and shows each diff
-- **C.** Auto, which asks the learner about each action after a classifier has checked it
-- **D.** Plan, which applies the edits one at a time as soon as the learner approves each
+- **A.** Edits and `npm test` run alone, and each `cf` command asks first
+- **B.** Every edit and every command asks first
+- **C.** Everything runs alone, on the learner's own computer
+- **D.** Edits, `npm test` and `cf` commands run alone, and deletes ask first
 
 **12.** While debugging sign-in, Claude Code asks to read `.dev.vars`, which holds `BETTER_AUTH_SECRET`. The developer wants it to keep debugging but never read that file in any session. What should they set? *Choose one.*
 
 - **A.** A note in `CLAUDE.md` saying the agent must never open `.dev.vars` while it debugs
-- **B.** Add `.dev.vars` to `.gitignore`, so the agent's tools skip the file
+- **B.** An entry for `.dev.vars` in `.gitignore`, so the agent's tools skip the file
 - **C.** A sandbox for Bash commands, so that no shell command can open the file
 - **D.** A deny rule for reading `.dev.vars` in the project's Claude Code settings file
 
-**13.** A team debates storing users and sessions in D1 and the business data in the same D1 database. What is the reason the bootcamp keeps D1 for auth data only? *Choose one.*
+**13.** A server keeps its sign-in data in D1. Now it needs a place for the orders of 200 companies. The database itself must hide other companies' rows, even when a query forgets its filter. The team wants to change one set of tables, not 200. Where should the orders go? *Choose one.*
 
-- **A.** D1 has no foreign keys or transactions, so orders and their line items can't be kept consistent there
-- **B.** Better Auth refuses to start if it finds any tables it didn't create itself in the same database
-- **C.** Sign-in data and business records have different owners and needs, so they live in separate stores
-- **D.** D1 replicas are read-only, so Better Auth can write sessions but tools could never write any orders
+- **A.** In the D1 database that holds the sign-in data
+- **B.** In Workers KV, under keys that begin with the company's ID
+- **C.** In Postgres, in shared tables with row-level security
+- **D.** In D1, with a database of its own for each company
 
-**14.** Where should `BETTER_AUTH_SECRET` live for the deployed Worker and for local development? *Choose one.*
+**14.** A learner committed `.dev.vars` with the real `BETTER_AUTH_SECRET`, and pushed it to a public fork. The same secret is used by the deployed Worker. What should the learner do first? *Choose one.*
 
-- **A.** In a text binding in `cloudflare.config.ts`, as that file is deployed with the Worker and stays private to the project
-- **B.** A Worker secret when deployed, and a git-ignored `.dev.vars` locally, with placeholders committed
-- **C.** In a table in the D1 auth database, so the secret sits with the sessions and users it is used to sign
-- **D.** In the code as a constant with a comment, so every copy of the Worker is sure to use the same value
+- **A.** Delete the file, and push a new commit without it
+- **B.** Make a new secret, and set it on the deployed Worker
+- **C.** Add `.dev.vars` to `.gitignore`, and push the change
+- **D.** Remove the file from the whole git history, and push that
 
-**15.** A learner wants to see which AI apps have connected to their server and which sessions are active. Where should they look? *Choose one.*
+**15.** Each time Sadia opens ChatGPT, it asks her again to approve the server. In Claude she was asked only once. The developer wants to know whether her approval of ChatGPT was ever saved. Where should they look? *Choose one.*
 
-- **A.** In the Worker's memory, by adding a tool that prints the list of clients the current copy has seen
-- **B.** In the tokens the clients send, by decoding one and reading the list of sessions it carries
-- **C.** In the Neon business database, as every sign-in writes a row to the `orders` table for that user
-- **D.** In the D1 auth database's users, sessions and OAuth tables, queried through `cf`
+- **A.** In the Worker's logs, at the last tool calls that Sadia has made
+- **B.** In the token that Claude sends, after decoding it
+- **C.** In D1, in the table with one row for each browser session
+- **D.** In D1, in the table with one row for each approval of an app
 
 ### Answers
 
@@ -308,7 +310,7 @@ Read Better Auth's SSO plugin docs and the "sign in with your company (SSO)" sec
 
 **3. C.** The next shift has to read and correct the notes, so they belong to the company. The company in the key, taken from the token, still keeps every other company out. (A) hides the notes of an admin from the members, and nothing in the case asks for that. (B) loses the company as well, so the notes of a person who works for two companies would mix. (D) is this step's own key, and it is right for private notes. Here the next shift would find an empty list. *Domain 7, Security and Safety (7.2 Deterministic Guardrails and Least Privilege). Read:* [18.12 What can still leak after the token is checked?](https://agentfactory.panaversity.org/building-ai-workers/securing-connectors/what-else-carries-the-company/)
 
-**4. C.** His sign-in ends on Monday the 15th, and he can't sign in again, because his work account is closed. Until then the server finds him on its own list, which Ewa changes only at the end of the month (constraint 3). (A) would end his access at the next call, because the server looks at the list each time. But it comes two weeks after his sign-in has ended. (B) changes nothing, because the app gets a new token without asking him. (D) stops his next sign-in at Okta. But his app is signed in until the 15th, and the server doesn't ask Okta in between. *Domain 4, Eval, Testing, and Debugging (4.2 Failure-Mode Diagnosis). Read:* [18.14 How does a company come in, change and leave?](https://agentfactory.panaversity.org/building-ai-workers/securing-connectors/a-companys-life/)
+**4. C.** His sign-in ends on Monday the 15th, and he can't sign in again, because his work account is closed. Until then the server finds him on its own list, which Ewa changes only at the end of the month (constraint 3). (A) would end his access at the next call, because the server looks at the list each time. But it comes two weeks after his sign-in has ended. (B) changes nothing, because the app gets a new token without asking him. (D) stops his next sign-in at Okta. But today his app stays signed in until the 15th, and the server doesn't ask Okta in between. In the next version, Okta gives his app no new pass, so this would end his access soon. *Domain 4, Eval, Testing, and Debugging (4.2 Failure-Mode Diagnosis). Read:* [18.14 How does a company come in, change and leave?](https://agentfactory.panaversity.org/building-ai-workers/securing-connectors/a-companys-life/)
 
 **5. D.** A shop is not a tenant here. Everyone may read the notes of both shops, so the shop is only a filter, and the model can take it from the question. (A) fits people who each belong to one shop. These nine work in both. (B) gives him Anarkali's notes if he wrote his last note there. (C) is how the server learns the company, and it must be so for a company. For a shop, it would make people connect again on their way across town. *Domain 8, Tools and MCP (8.1 Tool Design and Response Shaping). Read:* [18.10 Which company is this request for?](https://agentfactory.panaversity.org/building-ai-workers/securing-connectors/where-the-tenant-comes-from/)
 
@@ -320,17 +322,17 @@ Read Better Auth's SSO plugin docs and the "sign in with your company (SSO)" sec
 
 **9. B.** MCP servers act as OAuth resource servers: the 401 tells the client where to discover the authorization server. (A) asks for a shared key, (C) uses the code for "not allowed", and (D) treats the API like a web page. *Domain 8, Tools and MCP (8.2 MCP Server Development and Integration). Read:* [18.3 Where does the app send you to sign in?](https://agentfactory.panaversity.org/building-ai-workers/securing-connectors/finding-the-door/)
 
-**10. C.** The audience check stops a token meant for one service being replayed at another. (A) and (B) trust a token issued for someone else, and (D) passes a user's token on, which the bootcamp forbids. *Domain 7, Security and Safety (7.2 Deterministic Guardrails and Least Privilege). Read:* [18.6 Is this token real, and is it for this connector?](https://agentfactory.panaversity.org/building-ai-workers/securing-connectors/a-token-made-for-one-door/)
+**10. C.** The audience check stops a token that was made for one service from being used at another. (A) proves that the token is real, but not that it was made for this server. (B) still gives a stranger's token access to data, and reading can do harm too. (D) passes a user's token on to another service, which the MCP specification forbids. *Domain 7, Security and Safety (7.2 Deterministic Guardrails and Least Privilege). Read:* [18.6 Is this token real, and is it for this connector?](https://agentfactory.panaversity.org/building-ai-workers/securing-connectors/a-token-made-for-one-door/)
 
-**11. B.** Manual (formerly "Ask permissions") asks before every edit and command, with a diff to accept or reject. (A) applies file edits without asking, (C) lets a classifier allow safe actions without asking, and (D) proposes a plan without editing source files. *These app details were checked against Anthropic's docs in December 2026, and the app's names may change.* *Domain 3, Claude Code (3.1 Claude Code Operation). Read:* [12.3 Permissions, and plan before you act](https://agentfactory.panaversity.org/building-ai-workers/agentic-coding/permissions-and-plan/)
+**11. A.** An edit under git is easy to undo, and the learner reads the diff later. A change to a database online is hard to undo, so that question must stay, and it is seen when there are few others. (B) is a good start in a new repository, but this learner has stopped reading, so the dangerous question gets a "yes" as well. (C) belongs in a sandbox that can be thrown away, and never on your own machine. (D) lets a migration change the online database before anybody has seen the command. *Domain 3, Claude Code (3.1 Claude Code Operation). Read:* [12.3 Permissions, and plan before you act, "How do I choose a rung?"](https://agentfactory.panaversity.org/building-ai-workers/agentic-coding/permissions-and-plan/#how-do-i-choose-a-rung)
 
 **12. D.** A deny rule is enforced by the tool whatever a prompt says. (A) is guidance the agent may not follow, (B) controls what git tracks, not what the agent reads, and (C) limits shell commands while the agent's file-reading tool can still open it. *Domain 3, Claude Code (3.1 Claude Code Operation). Read:* [12.3 Permissions, and plan before you act](https://agentfactory.panaversity.org/building-ai-workers/agentic-coding/permissions-and-plan/)
 
-**13. C.** Keeping sign-in data apart from business data limits what one mistake or migration can touch, and business data moves to Neon with row-level security. (A) is false because D1 supports foreign keys and transactions, (B) is false, and (D) is false because writes go to the primary database, not a replica. *Domain 1, Agents and Workflows (1.1 Architecture and Runtime Selection). Read:* [19.1 Why move the data out of the code?](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/why-a-database-now/)
+**13. C.** Postgres checks each row against the company, so a forgotten filter shows nothing of another company. (A) keeps everything in one place, but D1 has no row-level security, so one forgotten filter shows every company's orders. (B) is fine for small notes that are read by key, but it has no tables, and only the code keeps the companies apart. (D) keeps the companies apart without a filter, but each change to the tables must then run 200 times. *Domain 1, Agents and Workflows (1.1 Architecture and Runtime Selection). Read:* [19.1 Why move the data out of the code?](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/why-a-database-now/)
 
-**14. B.** Secrets go in Worker secrets and `.dev.vars`, never in committed files; `.dev.vars.example` shows the names with placeholders. (A) puts a secret in a committed config file that every fork can read, (C) stores the key next to the data it protects, so one leak exposes both, and (D) commits the secret to Git, where it stays in the history. *Domain 7, Security and Safety (7.3 API Key and Credential Handling). Read:* [Field guide F3, Better Auth from zero](https://agentfactory.panaversity.org/building-ai-workers/securing-connectors/field-guide-securing-connectors/#f3-better-auth-from-zero)
+**14. B.** Anyone may have copied the secret already, so the only cure is to make it useless. (A) takes the file out of the newest version, but the old commit still shows it. (C) stops the next mistake and should follow, but it changes nothing for a file that is already pushed. (D) is a good clean-up afterwards, but copies that others have made keep the old secret. *Domain 7, Security and Safety (7.3 API Key and Credential Handling). Read:* [18.15 The sign-in server you run, "How is it kept safe?"](https://agentfactory.panaversity.org/building-ai-workers/securing-connectors/the-sign-in-server-you-run/#how-is-it-kept-safe)
 
-**15. D.** Better Auth keeps users, sessions and registered clients in D1, so the sign-in server's records are the place to read. (A) shows only one copy's memory, which other copies don't share; (B) expects a token to hold a list of sessions; it describes one caller; and (C) mixes sign-in data with business data, which this bootcamp keeps apart. *Domain 4, Eval, Testing, and Debugging (4.2 Failure-Mode Diagnosis). Read:* [18.8 How do you read the sign-in server's records?](https://agentfactory.panaversity.org/building-ai-workers/securing-connectors/tables-rows-and-relationships/)
+**15. D.** The sign-in server writes a row for each approval, with the person, the app and the scopes. If ChatGPT has no row there, the approval was not saved. (A) shows which calls came in, but an approval is not a tool call. (B) describes Claude's own access, and says nothing about another app. (C) shows whether her browser is signed in, but one session can approve several apps or none. *Domain 4, Eval, Testing, and Debugging (4.2 Failure-Mode Diagnosis). Read:* [Field guide F2, Relational databases and D1 from zero](https://agentfactory.panaversity.org/building-ai-workers/securing-connectors/field-guide-securing-connectors/#f2-relational-databases-and-d1-from-zero)
 
 </details>
 

@@ -175,12 +175,12 @@ Show me with EXPLAIN whether a search uses a vector index at this size, add an H
 - **C.** One page, with all the rules on it
 - **D.** 500 characters, with a small overlap
 
-**2.** A clerk asks for "LX-204". Claude calls `find_products`, and the right product comes sixth. What should the team change first? *Choose one.*
+**2.** A clerk asks for "LX-204". Claude calls `find_products`, and gets three other products. In the full ranking, the right one is only sixth. What should the team change first? *Choose one.*
 
 - **A.** The search, so that it matches words as well as meanings
 - **B.** The descriptions of the tools, to say which one takes a code
 - **C.** The product texts, so that each one repeats its code
-- **D.** The number of results, so that ten come back, not three
+- **D.** The number of results, so that ten come back each time
 
 **3.** The question set has 40 questions that the rules answer, and 10 that they don't. The team ran it with four thresholds.
 
@@ -258,54 +258,54 @@ What is the most likely cause? *Choose one.*
 
 #### Single questions
 
-**9.** A policy search tool embeds passages with one model and embeds questions with another model that produces vectors of the same length. Results look random. Why? *Choose one.*
+**9.** A team moves its policy search to a newer embedding model. Its vectors have the same length as the old ones, so nothing breaks. New questions use the new model, and the 400 stored passages are unchanged. Now the results look random. What should the team do? *Choose one.*
 
-- **A.** Vectors from different models aren't comparable; embed both sides with the same model
-- **B.** The vector index needs rebuilding after each new question, because questions change the space
-- **C.** Cosine distance only works for short texts, so long passages must be split into single words
-- **D.** The threshold is too low, so the search returns passages that are close but not the closest
+- **A.** Embed the stored passages again with the new model
+- **B.** Build the vector index again from the stored vectors
+- **C.** Lower the threshold until the right passages come back
+- **D.** Merge the results with those of a search by words
 
-**10.** A user asks, "Can I give a 40% discount to a new customer?" The company's policies don't cover discounts for new customers. What should a well-built search tool return? *Choose one.*
+**10.** A clerk asks, "Can I give a new customer 40% off?" The company's policies say nothing about discounts for new customers. The nearest passage is about discounts for large orders, and its score is below the threshold. What should the search tool return? *Choose one.*
 
-- **A.** The closest passage it found, with its similarity score, so the model can decide what to say
-- **B.** A generic answer written by the model from its training, labelled as general guidance
-- **C.** The full text of every discount passage, so the model can reason about the gap itself
-- **D.** An abstain result, so that the model says plainly the company's policies don't cover it
+- **A.** The passage about large orders, with its score and its line
+- **B.** The three nearest passages, with a note that none of them fits very well
+- **C.** No passage, and an instruction to call the tool with other words
+- **D.** No passage, and the fact that the policies don't cover the question
 
-**11.** Passages for every company live in one `policy_passages` table with forced row-level security. A search for company A returns a passage from company B. Which bug most likely caused this? *Choose one.*
+**11.** All companies' passages are in one table with forced row-level security. A search for company A returns a passage of company B. Its text is very close to the question. What is the most likely cause? *Choose one.*
 
-- **A.** The embedding model returns vectors that are too similar, so similar policies are mixed up
-- **B.** The HNSW index is approximate, so it sometimes returns rows from other companies by design
-- **C.** The search query runs outside the tenant transaction, or as a role that skips the policies
-- **D.** The threshold is too low, so passages from other companies pass it when the text is similar
+- **A.** The threshold is too low, so passages of other companies pass it too
+- **B.** The vector index is not exact, so it sometimes picks a wrong row
+- **C.** The search ran as a role that skips the policies of the table
+- **D.** The passage was embedded with a different model from the question
 
 **12.** A learner wants `npm run typecheck` to run every time Claude Code edits a TypeScript file in the step, whatever the prompt says, so that Claude sees any errors straight away. What should they set up? *Choose one.*
 
-- **A.** A line in `CLAUDE.md` telling Claude to run the typecheck after each file it edits
+- **A.** A line in `CLAUDE.md` telling Claude to run the typecheck after each file that it edits
 - **B.** A skill named `typecheck` that Claude loads whenever it decides the step needs it
 - **C.** A GitHub Action that runs the typecheck once the learner pushes the step's commit
 - **D.** A `PostToolUse` hook on file edits, in the project's settings, that runs the check
 
-**13.** A table has 2,000 passages and an HNSW index. `EXPLAIN` shows the planner doing a sequential scan, and searches take 8 ms. A teammate wants to force the index. What is the best advice? *Choose one.*
+**13.** A table holds 2,000 passages and has an HNSW index. `EXPLAIN` shows that the database reads all rows and doesn't use the index. A search takes 8 ms, and the question set finds every rule. What should the team do? *Choose one.*
 
-- **A.** Force the index with a planner setting, because the table will grow and the plan should be ready
-- **B.** Raise `ef_search` on the index, so the planner trusts it enough to choose it
-- **C.** Leave it: at this size a scan is fast and exact, so the index can wait for now
-- **D.** Split the table into one table per company, so that each scan reads fewer rows
+- **A.** Force the index now, since the table will grow
+- **B.** Raise `ef_search`, so that the index finds more
+- **C.** Leave it as it is, and look again when the table grows
+- **D.** Give each company a table of its own, with fewer rows in it
 
-**14.** pgvector's cosine distance (`<=>`) gives 0.12 for passage A and 0.47 for passage B against the same question. Which passage is closer in meaning? *Choose one.*
+**14.** A new search tool ends its query with `ORDER BY embedding <=> $1 DESC LIMIT 3`. For each question it returns three passages about something else, although a fitting passage is in the table. Passages and questions use the same model. What should be changed first? *Choose one.*
 
-- **A.** Passage B, as a larger number is a higher score for how much the passage matches the question
-- **B.** Neither can be said without knowing how many dimensions the embedding model uses
-- **C.** Passage A, as a smaller cosine distance means the two vectors point in more similar directions
-- **D.** Passage A, but only if the tool normalised both vectors before it stored them
+- **A.** The limit, so that ten passages come back
+- **B.** The threshold, so that weak passages are dropped
+- **C.** The order, so that the smallest number comes first
+- **D.** The vectors, so that all of them have length one
 
-**15.** Where does this bootcamp's server get the embeddings for passages and for users' questions? *Choose one.*
+**15.** The passages were embedded with `bge-m3` on Workers AI. Now the Worker has to embed each question at the moment it is asked. The team wants to keep as few secrets as possible. How should the Worker do this? *Choose one.*
 
-- **A.** From Workers AI through the `AI` binding, running `@cf/baai/bge-m3`, with no outside API key needed
-- **B.** From Neon, which turns text into vectors itself when a row is inserted into a `vector` column
-- **C.** From a small embedding model loaded into the Worker's memory once and kept there between requests
-- **D.** From the client's model, which sends the vector for each question as an argument to the search tool
+- **A.** Through its `AI` binding, with the same model
+- **B.** Through the web address of Workers AI, with an API token
+- **C.** With a copy of the model that is bundled with its code
+- **D.** With a vector that Claude sends as an input of the tool
 
 ### Answers
 
@@ -328,19 +328,19 @@ What is the most likely cause? *Choose one.*
 
 **8. B.** The search can then use the letter for rule 4 until 30 June and the old rule after it. An answer cites the letter, which is the true source (constraint 1). (A) leaves two rules that say different things, and after June the letter would still be found. (C) is what `add_policy_document` does with a full new edition. The letter has one page, so all the other rules on returns would be gone. (D) loses the old rule, which is needed again in July, and the citation would name the wrong document. *Domain 6, Prompt and Context Engineering (6.4 Grounding and Source Citation). Read:* [19.15 What if the policies do not answer the question?](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/answers-that-cite-or-abstain/)
 
-**9. A.** Similarity only means something when both sides come from the same model. (B) and (C) are false, and (D) wouldn't make every result random. *Domain 6, Prompt and Context Engineering (6.4 Grounding and Source Citation). Read:* [19.14 Where does a search by meaning go wrong?](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/embeddings-and-pgvector-in-depth/)
+**9. A.** Vectors from two models can't be compared, even when they are equally long. (B) helps when the index is damaged or badly set up, but it would index the same old vectors. (C) fits a model that gives lower scores in general, but here the order of the passages is wrong too. (D) helps with codes and names that have no meaning, but it would mix good results with random ones. *Domain 6, Prompt and Context Engineering (6.4 Grounding and Source Citation). Read:* [19.16 How do you know the search still works?, "What happens when the model changes?"](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/measuring-retrieval/#what-happens-when-the-model-changes)
 
-**10. D.** Below the threshold, the tool abstains, so the model doesn't present the nearest wrong rule as an answer. (A) invites a wrong citation, (B) answers without the documents, and (C) floods context without a source. *Domain 6, Prompt and Context Engineering (6.4 Grounding and Source Citation). Read:* [19.15 What if the policies do not answer the question?](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/answers-that-cite-or-abstain/)
+**10. D.** The model can then tell the clerk plainly that there is no rule, and the clerk can ask a person. (A) gives a real source for the wrong rule, and the answer would look proven. (B) seems open, but the model may still build an answer from rules that don't fit. (C) helps when a word was misspelled, but here no other words will find a rule that doesn't exist. *Domain 6, Prompt and Context Engineering (6.4 Grounding and Source Citation). Read:* [19.15 What if the policies do not answer the question?](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/answers-that-cite-or-abstain/)
 
-**11. C.** With forced RLS, another company's row can only appear if the query ran without the company set, or as a role that bypasses policies. (A), (B) and (D) affect ranking, not visibility. *Domain 7, Security and Safety (7.2 Deterministic Guardrails and Least Privilege). Read:* [19.8 What if a query forgets its company filter?](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/row-level-security/)
+**11. C.** The policies hide another company's rows, however close their text is. So the search must have run without them. (A) lets in passages that fit badly, but only among the rows that the role can see. (B) can miss a near passage, but every row that it finds still has to pass the policy. (D) spoils the order of the results, but it doesn't change whose rows can be seen. *Domain 7, Security and Safety (7.2 Deterministic Guardrails and Least Privilege). Read:* [19.8 What if a query forgets its company filter?](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/row-level-security/)
 
-**12. D.** A hook runs every time its event fires, so the check can't be skipped, and its output goes back to Claude. (A) and (B) depend on the model choosing to do it, and (C) runs only after the push, too late to guide the edit. *Domain 3, Claude Code (3.2 Claude Code Customization and Extension). Read:* [16.2 Choosing the right piece](https://agentfactory.panaversity.org/building-ai-workers/skills-and-plugins/choosing-the-right-piece/)
+**12. D.** A hook runs each time its event happens, and it can hand the errors back to Claude (for this event, by writing them to stderr and ending with exit code 2). (A) is a request that the agent may forget in a long session. (B) is good for a job with several steps, but the model decides when to load it. (C) is a good last check, but it runs after the push, too late to guide the edit. *Domain 3, Claude Code (3.2 Claude Code Customization and Extension). Read:* [16.2 Choosing the right piece](https://agentfactory.panaversity.org/building-ai-workers/skills-and-plugins/choosing-the-right-piece/)
 
-**13. C.** Small tables scan quickly and exactly; an index trades exactness for speed at scale. (A) and (B) push for an index the planner rightly skips at this size, and (D) breaks the shared-table design. *Domain 5, Model Selection and Optimization (5.1 Generation Mechanics and Model Options). Read:* [19.14 Where does a search by meaning go wrong?](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/embeddings-and-pgvector-in-depth/)
+**13. C.** Reading 2,000 rows is fast and exact, so the index would bring nothing yet. (A) gives up exact results today for speed that nobody needs yet. (B) is right when an index is used and misses near passages, but here it isn't used at all. (D) makes each table smaller, but every later change must then run on each of them. *Domain 6, Prompt and Context Engineering (6.4 Grounding and Source Citation). Read:* [Field guide F4, Embeddings and vectors from zero](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/field-guide-business-data-and-retrieval/#f4-embeddings-and-vectors-from-zero)
 
-**14. C.** Distance is the opposite of similarity: 0 means the same direction, so the lower number is the closer match. (A) reads a distance as a similarity score; (B) doesn't matter here: both distances come from the same model and are compared directly; and (D) adds a condition that cosine distance doesn't need, since it compares directions. *Domain 5, Model Selection and Optimization (5.1 Generation Mechanics and Model Options). Read:* [Field guide F4, Embeddings and vectors from zero](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/field-guide-business-data-and-retrieval/#f4-embeddings-and-vectors-from-zero)
+**14. C.** `<=>` gives a distance, so the smallest number is the closest passage. With `DESC`, the tool returns the three farthest ones. (A) helps when the right passage is just below the third place, but here it is at the other end of the list. (B) would drop these three and leave nothing, so the clerk would hear that no rule exists. (D) is needed for some other ways to compare vectors, but the cosine distance looks only at their direction. *Domain 6, Prompt and Context Engineering (6.4 Grounding and Source Citation). Read:* [19.14 Where does a search by meaning go wrong?, "Block 7. Cosine distance by hand"](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/embeddings-and-pgvector-in-depth/#block-7-cosine-distance-by-hand)
 
-**15. A.** The `AI` binding runs bge-m3 on Cloudflare, beside the Worker, and the same model embeds passages and questions. (B) gives Postgres a job it doesn't do in this stack: it stores and compares vectors; (C) keeps state in memory and doesn't fit a Worker's limits; and (D) lets the client choose the model, so vectors wouldn't match the stored ones. *Domain 2, Applications and Integration (2.3 Configuration and SDLC Integration). Read:* [Field guide F4, Embeddings and vectors from zero](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/field-guide-business-data-and-retrieval/#f4-embeddings-and-vectors-from-zero)
+**15. A.** A binding gives the Worker access without any token, and the same model makes the vectors comparable. (B) is right for a script on your own computer, which has no binding, but here it adds a secret for nothing. (C) works for a very small model, but a Worker has only 128 MB of memory. (D) moves the work to the client, but Claude can't run this model, so the numbers would not match. *Domain 2, Applications and Integration (2.3 Configuration and SDLC Integration). Read:* [Field guide F4, Embeddings and vectors from zero](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/field-guide-business-data-and-retrieval/#f4-embeddings-and-vectors-from-zero)
 
 </details>
 

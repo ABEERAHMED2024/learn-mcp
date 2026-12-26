@@ -236,9 +236,9 @@ Help me write CLIENT.md for a real small business, or a classmate playing one: d
 **5.** Where should the business data of this new customer be stored? *Choose one.*
 
 - **A.** In a schema of its own, inside the shared database
-- **B.** In the shared tables, with row-level security
+- **B.** In the shared tables, with row-level security on each one
 - **C.** In a Neon database of its own, behind the tenant router
-- **D.** In a database of its own, on a server in Lodz
+- **D.** In a database of its own, in Lodz
 
 **6.** Where should the company's rule for the size of an order live? *Choose one.*
 
@@ -258,38 +258,38 @@ Help me write CLIENT.md for a real small business, or a classmate playing one: d
 
 - **A.** From a query that Claude Code writes on the new tables
 - **B.** From a new count of the shelves, made this week
-- **C.** From the old program's report of 30 November
+- **C.** From the old program's stock report of 30 November
 - **D.** From the answers on which Claude and ChatGPT agree
 
 #### Single questions
 
-**9.** The client needs "answers to supplier-terms questions, with the source". Which requirement row does this make core rather than extra? *Choose one.*
+**9.** The app answers questions about supplier terms, with the source. In May a supplier sent new terms, and both versions are in the search. Orders placed before May still follow the old ones. Now some answers cite the wrong version. What should the team change? *Choose one.*
 
-- **A.** Background work with Queues, because answers take a long time
-- **B.** Durable Objects, because answers must be strongly consistent
-- **C.** Search by meaning with citations, as it answers from documents
-- **D.** Skills over MCP, because the answers follow a fixed procedure
+- **A.** Delete the old version from the search as soon as a new one comes
+- **B.** Return both versions with their dates, and let the model pick
+- **C.** Store the dates for which a version holds, and search by the order's date
+- **D.** Give the newest version a higher score, so that it comes first
 
-**10.** The capstone client's customers don't use Claude, only ChatGPT, which lacks the Tasks extension. What should the capstone do for long reorder reports? *Choose one.*
+**10.** A report on what to order takes four minutes, and it must use the stock at the moment of the question. All users of this client work in an app that doesn't support the Tasks extension. How should they get the report? *Choose one.*
 
-- **A.** Ask the client to move its customers to Claude, where Tasks works
-- **B.** Send progress notifications and partial rows while one call runs
-- **C.** Stream the report into a widget as its rows arrive
-- **D.** Plan a fallback with plain start and status tools
+- **A.** As last night's copy, made by a job that runs at midnight
+- **B.** As one long call that sends its progress every few seconds
+- **C.** As a widget that fills up while the call is still open
+- **D.** As a background job, with one tool to start it and one to ask for it
 
-**11.** A student's capstone evaluation is 25 realistic prompts. Which record makes the results useful to the client? *Choose one.*
+**11.** A student's capstone app is sold for Claude and ChatGPT. Its evaluation is 25 realistic prompts, run in both. Which record makes the results useful to the client? *Choose one.*
 
-- **A.** The expected tool and screen per prompt, and the result in each client
-- **B.** A pass rate per client, and the count of failed prompts for each
-- **C.** The expected tool per prompt, with pass or fail from a run in Claude
-- **D.** The result in each client per prompt, with a note on how it looked
+- **A.** The tool and screen expected for each prompt, and those each app gave
+- **B.** The pass rate of each app, with the number of prompts that failed in it
+- **C.** The tool that each prompt expects, and a pass or fail from Claude
+- **D.** The answer that each app gave, and a note on how the screen looked
 
-**12.** Deep into a long capstone session, Claude Code's context is nearly full and it starts losing track of earlier decisions. The learner wants to keep working on the same task. What should they do? *Choose one.*
+**12.** A long capstone session has almost filled Claude Code's context, and Claude mixes up earlier decisions. The learner is in the middle of a change and wants to finish it in this session. What should the learner do? *Choose one.*
 
-- **A.** Run `/clear`, which empties the context but carries over a summary of the decisions
-- **B.** Keep going, since Claude Code holds the whole session in its context window anyway
-- **C.** Start a new session and paste the full transcript in, so that nothing is left out
-- **D.** Run `/compact` with what to keep, and write lasting decisions into `NOTES.md`
+- **A.** Run `/clear`, and then ask Claude to go on with the change
+- **B.** Give the rest of the change to a subagent with a clean context
+- **C.** Open a new session, and paste in the whole conversation
+- **D.** Run `/compact`, and say which decisions the summary must keep
 
 **13.** The capstone's tools take a `supplierId` argument chosen by the model. One supplier belongs to another company. What must the server do? *Choose one.*
 
@@ -298,26 +298,26 @@ Help me write CLIENT.md for a real small business, or a classmate playing one: d
 - **C.** Return the supplier with its company name, so the model can warn the user
 - **D.** Accept the ID if the supplier is active, and log each lookup
 
-**14.** How should the student set the price in the capstone's `CLIENT.md`? *Choose one.*
+**14.** To serve one company costs 4 dollars in most months, and 90 in a month in which it runs reports all day. The app saves a company about 300 dollars a month. The companies want the same bill every month. Which price should `CLIENT.md` propose? *Choose one.*
 
-- **A.** From the lowest price of any similar product found online, so the client can't find a cheaper option
-- **B.** From the client's value and the real cost of serving each company, with limits that cover it
-- **C.** From the hours the build took, multiplied by an hourly rate, with nothing added for running costs
-- **D.** Leave the price out for now, as the client should suggest one after seeing the demo
+- **A.** 60 dollars a month, with as many reports as they like
+- **B.** 60 dollars a month, with a limit on the reports
+- **C.** 8 dollars a month, with a limit on the reports
+- **D.** A price for each report, paid at the end of the month
 
-**15.** The client asks for a tool that lets the model run any SQL, for ad hoc questions. What should the student offer? *Choose one.*
+**15.** The client's buyers ask about ten kinds of question about stock and orders. They act on the answers without checking them. The client asks for a tool that lets the model run any SQL. What should the student offer? *Choose one.*
 
-- **A.** The SQL tool, connected as the owner role, so that every question the client has can be answered
-- **B.** Fixed, parameterized read tools for the questions they ask, plus a skill to combine them
-- **C.** The SQL tool, with a list of banned words such as `DROP` and `DELETE` that it refuses to run
-- **D.** The SQL tool, but only for admins, as they can be trusted with any query they choose to run
+- **A.** The SQL tool, with a database role that can only read
+- **B.** Read tools for these questions, each with its SQL written and tested
+- **C.** The SQL tool, with each query shown to the buyer before it runs
+- **D.** An export of the tables, which the buyers open in a spreadsheet
 
 ### Answers
 
 <details>
 <summary>Open the answers only after you have answered all fifteen</summary>
 
-**1. C.** A pallet moves in once and out once, so the pair names one movement, however often the label is scanned. (A) is also different for the second scan, so the movement is stored twice. (B) treats two pallets of the same fish as one, when both come in on the same day. (D) is a good key when each scan is one movement. Here a second scan of the same movement has a new number. *Domain 2, Applications and Integration (2.4 Integration Resilience). Read:* [19.6 How do you change tables that are in use?](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/changing-the-tables-safely/)
+**1. C.** A pallet moves in once and out once, so the pair names one movement, however often the label is scanned. (A) is also different for the second scan, so the movement is stored twice. (B) treats two pallets of the same fish as one, when both come in on the same day. (D) is a good key when each scan is one movement. Here a second scan of the same movement has a new number. *Domain 2, Applications and Integration (2.4 Integration Resilience). Read:* [19.2 What are tables, rows and keys?, "What is a relational database?"](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/tables-rows-and-keys-from-zero/#what-is-a-relational-database)
 
 **2. D.** Nothing has to happen while the order waits, and she opens the list herself. A status and a tool are enough, and an extra has to earn its place. (A) keeps a business record outside the business database, and only to show a list. (B) does the same check again and again, until the message runs out of tries. (C) is the better choice when the waiting itself needs work, such as a reminder or a time limit. This order has neither (constraint 1). *Domain 1, Agents and Workflows (1.1 Architecture and Runtime Selection). Read:* [17.5 When is a connector worth writing?](https://agentfactory.panaversity.org/building-ai-workers/connectors-and-mcp/built-in-custom-skill-or-connector/)
 
@@ -327,25 +327,25 @@ Help me write CLIENT.md for a real small business, or a classmate playing one: d
 
 **5. B.** Germany is in the European Union, so the shared database already meets the contract (constraint 1). A company moves out of the shared tables only for a reason that can be written down. (A) adds a second set of tables to look after, and the contract doesn't ask for it. (C) is right when a contract or a company's size asks for it. Here neither does, and every migration would have to run once more. (D) is stricter than the contract, and Stockroom would have to run a server by itself. *Domain 1, Agents and Workflows (1.1 Architecture and Runtime Selection). Read:* [19.7 Shared tables, or a database per company?](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/three-ways-to-keep-data-apart/)
 
-**6. B.** The rule is a calculation, and code gives the same number each time, in both apps (constraint 2). The buyers don't check the number. (A) sends one company's rule to all the companies, and the model still does the arithmetic. (C) is the place for steps that need judgment. A model that follows a skill does the arithmetic itself, and can get it wrong. (D) saves typing, but the model still does the arithmetic. *Domain 8, Tools and MCP (8.3 Capability Mechanism Selection). Read:* [16.2 Choosing the right piece](https://agentfactory.panaversity.org/building-ai-workers/skills-and-plugins/choosing-the-right-piece/)
+**6. B.** The rule is a calculation, and code gives the same number each time, in both apps (constraint 2). The buyers don't check the number. The 60 days and the rounding are settings of this company, so the tool serves other companies too. (A) sends one company's rule to all the companies, and the model still does the arithmetic. (C) is the place for steps that need judgment. A model that follows a skill does the arithmetic itself, and can get it wrong. (D) saves typing, but the model still does the arithmetic. *Domain 8, Tools and MCP (8.3 Capability Mechanism Selection). Read:* [16.2 Choosing the right piece](https://agentfactory.panaversity.org/building-ai-workers/skills-and-plugins/choosing-the-right-piece/)
 
 **7. B.** The number depends on both the product and the supplier, so it belongs to the pair. (A) gives a supplier one box size, but its large hinges come in smaller boxes. (C) stores the same fact again with each order, and one wrong number makes the order wrong. (D) is right when a product comes in the same box from everyone. Here one hinge has boxes of 50 and of 200. *Domain 6, Prompt and Context Engineering (6.3 Structured Output and Defensive Parsing). Read:* [19.5 Where does each fact belong?](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/third-normal-form-in-detail/)
 
 **8. C.** The report was made right by a full count, on the same day that the test server's data ends. So the two can be compared to the piece (constraint 3). (A) reads the tables that you want to test, so it repeats any mistake in them. (B) is the best source when the server follows every movement until today. This server's data stops at 30 November, so the two would differ even if it is right. (D) shows that both apps read the same server, not that the server is right. *Domain 4, Eval, Testing, and Debugging (4.1 Evaluation Design). Read:* [17.6 How do you trust a connector an agent wrote?](https://agentfactory.panaversity.org/building-ai-workers/connectors-and-mcp/specify-generate-verify/)
 
-**9. C.** When the product answers from documents, cited search becomes core. (A), (B) and (D) don't address grounded answers. *Domain 6, Prompt and Context Engineering (6.4 Grounding and Source Citation). Read:* [19.15 What if the policies do not answer the question?](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/answers-that-cite-or-abstain/)
+**9. C.** The order's date decides which terms hold, and a filter on dates applies that rule each time. (A) is right when nothing follows the old terms any more. Here questions about older orders would get the new terms. (B) lets a person compare the two. The model may still pick the wrong one, and that is the fault to repair. (D) is good for news, where the newest text counts. For an order from April, it would put the wrong version first. *Domain 6, Prompt and Context Engineering (6.4 Grounding and Source Citation). Read:* [19.15 What if the policies do not answer the question?, "Who decides which documents count?"](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/answers-that-cite-or-abstain/#who-decides-which-documents-count)
 
-**10. D.** Plan a fallback for an extension a client doesn't support. (A) moves the problem onto the client's customers, (B) keeps the work inside one long call, and (C) still holds one request open for the whole report. *Domain 2, Applications and Integration (2.2 Application Boundary and Surface Behavior). Read:* [20.1 What is an MCP extension?](https://agentfactory.panaversity.org/building-ai-workers/mcp-apps/what-an-mcp-extension-is/)
+**10. D.** The first tool answers at once with a number for the job, and the second gives the status or the report. Every app can call plain tools. (A) is right when the figures may be some hours old. Here they must be from now. (B) keeps one request open for four minutes. If the app gives up waiting, the report is lost. (C) looks quicker to the user, but the same long call has to stay open. *Domain 2, Applications and Integration (2.2 Application Boundary and Surface Behavior). Read:* [20.1 What is an MCP extension?](https://agentfactory.panaversity.org/building-ai-workers/mcp-apps/what-an-mcp-extension-is/)
 
-**11. A.** A useful eval records expected and actual results per prompt, per client. (B) counts failures without saying which, (C) covers only one client and leaves out the expected screen, and (D) records results with nothing to compare them against. *Domain 4, Eval, Testing, and Debugging (4.1 Evaluation Design). Read:* [17.6 How do you trust a connector an agent wrote?](https://agentfactory.panaversity.org/building-ai-workers/connectors-and-mcp/specify-generate-verify/)
+**11. A.** The client can see, for each prompt and app, what should happen and what did happen. (B) is a good headline. It doesn't say which prompts failed, so nobody can repair them. (C) is enough when users work in Claude only and no screen matters. This app is sold for both Claude and ChatGPT. (D) records what happened, but there is nothing to compare it with. *Domain 4, Eval, Testing, and Debugging (4.1 Evaluation Design). Read:* [17.6 How do you trust a connector an agent wrote?](https://agentfactory.panaversity.org/building-ai-workers/connectors-and-mcp/specify-generate-verify/)
 
-**12. D.** Compacting replaces the history with a summary you can steer, and decisions written to a file survive any session. (A) is wrong because `/clear` starts over with no summary, (B) is wrong because the window is finite, and (C) refills the context with the same problem. *Domain 3, Claude Code (3.1 Claude Code Operation). Read:* [12.5 Context, sessions and choosing the effort](https://agentfactory.panaversity.org/building-ai-workers/agentic-coding/context-sessions-effort/)
+**12. D.** The history becomes a short summary, and the learner decides what stays in it. Decisions that must last also go into `NOTES.md`. (A) is right before a new task. It empties the context, so Claude no longer knows about the change. (B) is right for a side task that a short brief can explain. This change depends on the decisions in this session. (C) fills the new context with the same long history. *Domain 3, Claude Code (3.1 Claude Code Operation). Read:* [12.5 Context, sessions and choosing the effort](https://agentfactory.panaversity.org/building-ai-workers/agentic-coding/context-sessions-effort/)
 
-**13. A.** Every lookup is scoped to the caller's company, and a foreign row looks missing. (B) trusts the model, (C) leaks, and (D) checks status, not ownership. *Domain 7, Security and Safety (7.2 Deterministic Guardrails and Least Privilege). Read:* [18.12 What can still leak after the token is checked?](https://agentfactory.panaversity.org/building-ai-workers/securing-connectors/what-else-carries-the-company/)
+**13. A.** Every lookup stays inside the caller's company, so another company's supplier looks like one that doesn't exist. (B) counts on the model. An ID can also come from a user, an old chat or a guess. (C) tells the caller that this supplier belongs to another company, and which one. That is already a leak. (D) is a useful check and a useful record. It says nothing about whose supplier it is. *Domain 7, Security and Safety (7.2 Deterministic Guardrails and Least Privilege). Read:* [18.12 What can still leak after the token is checked?](https://agentfactory.panaversity.org/building-ai-workers/securing-connectors/what-else-carries-the-company/)
 
-**14. B.** A price must cover what each company costs to serve and reflect the value, and plan limits keep the costs in check. (A) ignores costs and value, (C) ignores running costs, and (D) skips a required part of the handover. *Domain 5, Model Selection and Optimization (5.3 Cost Diagnosis and Optimization). Read:* [17.9 How do you charge for a connector?](https://agentfactory.panaversity.org/building-ai-workers/connectors-and-mcp/charging-for-a-connector/)
+**14. B.** The bill is always the same, the limit keeps a busy company below its price, and 60 dollars is a small part of what the company saves. (A) loses money in each month in which a company runs reports all day. (C) covers the usual cost, but it leaves almost nothing for support and has little to do with the value. (D) follows the cost closely, and it is fair when use differs a lot. The bill would change every month. *Domain 5, Model Selection and Optimization (5.3 Cost Diagnosis and Optimization). Read:* [17.9 How do you charge for a connector?](https://agentfactory.panaversity.org/building-ai-workers/connectors-and-mcp/charging-for-a-connector/)
 
-**15. B.** Fixed SQL with parameters keeps the model to queries someone wrote and reviewed. (A) gives the model full power, (C) relies on a filter that is easy to get around, and (D) still lets any text become a query. *Domain 7, Security and Safety (7.2 Deterministic Guardrails and Least Privilege). Read:* [19.3 How do you read SQL an agent wrote?](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/reading-sql/)
+**15. B.** Each query has been read and tested once, so the same question gets the right figure every time. (A) stops a query from changing data. It can still count the wrong rows, and nobody would notice. (C) is right for people who can read SQL. These buyers would say yes to a query that they can't check. (D) suits an analyst with many new questions. The buyers would work on copies that are soon out of date. *Domain 7, Security and Safety (7.2 Deterministic Guardrails and Least Privilege). Read:* [19.3 How do you read SQL an agent wrote?, "What do you ask the agent about any query?"](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/reading-sql/#what-do-you-ask-the-agent-about-any-query)
 
 </details>
 

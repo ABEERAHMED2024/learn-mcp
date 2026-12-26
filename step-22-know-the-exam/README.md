@@ -189,7 +189,7 @@ Under that heading, in your own words, name your **two weakest domains** and say
 **4.** The schema refuses a reply, because the field `shade` is empty. What should the job do with this mail? *Choose one.*
 
 - **A.** Fill in the shade that this buyer ordered the last time
-- **B.** Put it on the clerk's list, marked with what is missing
+- **B.** Put it on the clerk's list, marked as an order without a shade
 - **C.** Stop the run, and report the mail before any list is made
 - **D.** Send it to the model again, together with the schema's error
 
@@ -214,45 +214,45 @@ Which setup should the job use? *Choose one.*
 
 **6.** Two hours into a session, Claude Code repeats a mistake you corrected at the start and edits a file as if an old version were current. What is the best move? *Choose one.*
 
-- **A.** Correct it again, and add the fix to `CLAUDE.md` so it doesn't slip in this session
-- **B.** Write down the goal, decisions and next step, then start a fresh session from that handover
-- **C.** Switch to the highest effort level, so the agent pays more attention to its early instructions
-- **D.** Paste the whole rules file into the chat again, so the corrected rule is the newest message
+- **A.** Correct it again, and add the rule to `CLAUDE.md`
+- **B.** Write a short handover, and start a new session from it
+- **C.** Raise the effort level, so that it thinks for longer
+- **D.** Paste the rules file into the chat as the newest message
 
-**7.** A skill schedules supplier payments. Someone asks, "remind me how the payment run works," and the agent starts the skill and runs the payments. What should change? *Choose one.*
+**7.** A skill pays suppliers. Someone asks, "Remind me how the payment run works", and the agent starts the skill and pays them. The skill must stay available, but this must never happen again. What should change? *Choose one.*
 
-- **A.** Rename the skill, so that its name no longer sounds like the user's question about payments
-- **B.** Set it so only a person can start it, because it acts outside the session
-- **C.** Add a second skill that explains the payment run, so questions match that one
-- **D.** Add "don't run unless asked" to the skill's first line, so the agent reads it before starting
+- **A.** Give the skill a name that doesn't sound like a question
+- **B.** Change its settings so that only a person can start it
+- **C.** Add a second skill that explains the payment run
+- **D.** Write "only when asked to pay" in its description
 
-**8.** A team has four skills, a connector config and a hook that every developer must use. How should they share them? *Choose one.*
+**8.** A team works in nine repositories. Every developer needs the same four skills, one connector and one hook in each of them, and the set changes about once a month. How should the team share it? *Choose one.*
 
-- **A.** As one plugin with a manifest and a version, which people install and update as one thing
-- **B.** As four separate skill folders, which each developer copies and updates by hand
-- **C.** As a long section in `AGENTS.md`, which the agent reads at the start of every session
-- **D.** As a shared chat thread, where developers paste the skills whenever they need them
+- **A.** As one plugin with a version, installed by each developer
+- **B.** As files in the `.claude/` folder of each repository
+- **C.** As a section in the `AGENTS.md` of each repository
+- **D.** As skills that each developer enables for the account
 
 **9.** A plugin's business rule for overdue invoices changes, so the same invoice can now land in a different pile. Which version change fits? *Choose one.*
 
-- **A.** A patch, such as 1.2.0 to 1.2.1, because only one rule changed
-- **B.** No change, because the plugin's files are updated in the catalog folder
-- **C.** A minor version, because something was added to the plugin's rules
-- **D.** A major version, because something people rely on has changed
+- **A.** A patch, such as 1.2.0 to 1.2.1, for a change to one rule
+- **B.** No new version, because no file was added or removed
+- **C.** A minor version, such as 1.2.0 to 1.3.0, for a new rule
+- **D.** A major version, such as 1.2.0 to 2.0.0, for a new result
 
-**10.** A developer finds a plugin online that promises "faster AP lookups". It includes a hook that runs when a session starts. What should they do before installing it? *Choose one.*
+**10.** A plugin from an unknown author promises to look up invoices faster. It has two skills, and a hook that runs when a session starts. What should a developer do before the first use? *Choose one.*
 
-- **A.** Install it in a test project first, and remove it if anything looks wrong after a week
-- **B.** Check its download count and stars, because popular plugins have been reviewed by many people
-- **C.** Have the agent read every file and report what runs, then check the hooks and scripts themselves
-- **D.** Trust the description, because plugins are checked by the catalog before they're listed
+- **A.** Install it in a test project, and watch it there for a week
+- **B.** Check how many people use it, and how old it is
+- **C.** Read the hook and its scripts, with the agent's help
+- **D.** Install it for one project only, not for all of them
 
 ### Answers
 
 <details>
 <summary>Open the answers only after you have answered all ten</summary>
 
-**1. B.** Tidying up means moving and deleting files, and git can't bring the scans back. So each of these steps should wait for your yes. (A) puts the code at little risk, but a branch doesn't hold files that git ignores. (C) is the usual choice for routine work under git. Here part of the folder is not under git. (D) suits a longer task that you watch loosely. The check can't know that these scans have no other copy. *Domain 3, Claude Code (3.1 Claude Code Operation). Read:* [12.3 Permissions, and plan before you act, "How do I read a plan?"](https://agentfactory.panaversity.org/building-ai-workers/agentic-coding/permissions-and-plan/#how-do-i-read-a-plan)
+**1. B.** Tidying up means moving and deleting files, and git can't bring the scans back. So each of these steps should wait for your yes. It is better still to copy the scans to a safe place first. (A) puts the code at little risk, but a branch doesn't hold files that git ignores. (C) is the usual choice for routine work under git. Here part of the folder is not under git. (D) suits a longer task that you watch loosely. The check can't know that these scans have no other copy. *Domain 3, Claude Code (3.1 Claude Code Operation). Read:* [12.3 Permissions, and plan before you act, "How do I read a plan?"](https://agentfactory.panaversity.org/building-ai-workers/agentic-coding/permissions-and-plan/#how-do-i-read-a-plan)
 
 **2. B.** With `--bare`, a run skips the project's `CLAUDE.md`, skills and hooks. The prompt is the one place in this list that it reads. (A) is the usual place for a project's rules, and your own sessions read it there. A bare run doesn't. (C) is skipped too. A hook is also for a check that code can make. (D) is skipped by a bare run as well, and a skill is for steps, not for one short rule. *Domain 3, Claude Code (3.1 Claude Code Operation). Read:* [12.8 How today's tools realize it, "The details, tool by tool"](https://agentfactory.panaversity.org/building-ai-workers/agentic-coding/both-ai-vendors/#the-details-tool-by-tool)
 
@@ -262,15 +262,15 @@ Which setup should the job use? *Choose one.*
 
 **5. A.** It passes 195, it ends within the 90 minutes, and it costs less than the others that pass (constraints 1 to 3). (B) costs least, but 188 is below the 195 that the job needs. (C) is faster and a little better, and it would be right if the time were shorter. Here it costs more than twice as much for nothing that the rules ask. (D) makes no mistakes, but it needs 110 minutes, and the job has 90. *Domain 5, Model Selection and Optimization (5.2 Model Tier Selection and Release Planning). Read:* [12.5 Context, sessions and choosing the effort](https://agentfactory.panaversity.org/building-ai-workers/agentic-coding/context-sessions-effort/)
 
-**6. B.** These are signs of context rot; a clean start from a written handover is often the quickest fix. (A) and (D) keep the cluttered context, and (C) doesn't remove what is confusing it. *Domain 6, Prompt and Context Engineering (6.1 Context Management for Long-Running Sessions). Read:* [12.5 Context, sessions and choosing the effort](https://agentfactory.panaversity.org/building-ai-workers/agentic-coding/context-sessions-effort/)
+**6. B.** The context is full of old versions and corrections. A new session starts clean, with the goal, the decisions and the next step from the handover. (A) is good for a rule that every later session needs. This session still holds the old file and the old mistake. (C) is right for a hard problem with a clean context. More thinking over old facts doesn't remove them. (D) puts the rule in front for a while. It also makes the full context longer. *Domain 6, Prompt and Context Engineering (6.1 Context Management for Long-Running Sessions). Read:* [12.5 Context, sessions and choosing the effort, "What can I do about it?"](https://agentfactory.panaversity.org/building-ai-workers/agentic-coding/context-sessions-effort/#what-can-i-do-about-it)
 
-**7. B.** A skill that acts waits for a person to start it; starting a skill is not permission to act. (A), (C) and (D) still rely on matching words. *Domain 3, Claude Code (3.2 Claude Code Customization and Extension). Read:* [16.4 Who starts a skill: you or the agent](https://agentfactory.panaversity.org/building-ai-workers/skills-and-plugins/commands-and-who-may-start-them/)
+**7. B.** A setting takes the choice away from the agent, so a question can't start a payment. (A) makes a wrong match less likely, but the agent still reads the description and may start it. (C) gives such questions a better match. The agent can still choose the wrong one of the two. (D) is right for a skill that does no harm when it starts by mistake. Here it leaves the decision with the model. *Domain 3, Claude Code (3.2 Claude Code Customization and Extension). Read:* [16.4 Who starts a skill: you or the agent](https://agentfactory.panaversity.org/building-ai-workers/skills-and-plugins/commands-and-who-may-start-them/)
 
-**8. A.** A plugin bundles the pieces with a name and a version so a team installs and updates them together. (B) drifts, (C) loads it all every session, and (D) isn't a distribution method. *Domain 3, Claude Code (3.2 Claude Code Customization and Extension). Read:* [16.5 What a plugin bundles](https://agentfactory.panaversity.org/building-ai-workers/skills-and-plugins/what-a-plugin-bundles/)
+**8. A.** One install brings all six pieces, and a new version reaches everybody in the same way. (B) is the simplest way for one repository, and it needs no plugin. With nine, each change has to be made nine times. (C) is right for short rules that hold in every session. It can't carry a hook or a connector. (D) can bring the four skills to a person. The connector and the hook would be missing. *Domain 3, Claude Code (3.2 Claude Code Customization and Extension). Read:* [16.5 What a plugin bundles](https://agentfactory.panaversity.org/building-ai-workers/skills-and-plugins/what-a-plugin-bundles/)
 
-**9. D.** A changed rule is never a patch, and a change people rely on is major, with a changelog entry. (A) promises nothing changed, (B) may never reach users, and (C) promises what worked still works. *Domain 2, Applications and Integration (2.3 Configuration and SDLC Integration). Read:* [16.6 Shipping a version](https://agentfactory.panaversity.org/building-ai-workers/skills-and-plugins/shipping-a-version/)
+**9. D.** People rely on the pile in which an invoice lands, and that has changed. The new number tells them to read the changelog first. (A) is right for a repair that brings back the promised result. Here the promise itself is new. (B) leaves users with no sign that anything has changed, and some may keep the old rule. (C) is right when something is added and all old results stay the same. *Domain 2, Applications and Integration (2.3 Configuration and SDLC Integration). Read:* [16.6 Shipping a version](https://agentfactory.panaversity.org/building-ai-workers/skills-and-plugins/shipping-a-version/)
 
-**10. C.** Installing is a trust decision: a plugin runs as you, and a start hook runs before you type. (A) runs it first, (B) and (D) trust signals that don't show what the code does. *Domain 7, Security and Safety (7.2 Deterministic Guardrails and Least Privilege). Read:* [16.9 Installing is a trust decision](https://agentfactory.panaversity.org/building-ai-workers/skills-and-plugins/installing-is-a-trust-decision/)
+**10. C.** A hook is a program that runs with the developer's rights, so its code has to be read before it runs. The agent can list what each part does, and the developer checks it. (A) is a good second step. The hook has already run by then, and the test project is on the same computer. (B) says something about its quality. Popular plugins can hold harmful code too. (D) is good for keeping projects tidy. In that project, the hook still has all the developer's rights. *Domain 7, Security and Safety (7.2 Deterministic Guardrails and Least Privilege). Read:* [16.9 Installing is a trust decision, "How do I read a plugin before I install it?"](https://agentfactory.panaversity.org/building-ai-workers/skills-and-plugins/installing-is-a-trust-decision/#how-do-i-read-a-plugin-before-i-install-it)
 
 </details>
 

@@ -217,38 +217,38 @@ Which threshold should the team choose? *Choose one.*
 
 **6.** A helper function either returns an order or throws, and three tools call it. One tool forgot to catch the error and returned a stack trace to the model. Which design makes this mistake hard to repeat? *Choose one.*
 
-- **A.** Return a result that is the order or a typed error, so every caller must handle both
-- **B.** Log the stack trace on the server, and have that tool return "Something went wrong"
-- **C.** Add a comment to the helper reminding each caller to catch the error it may throw
-- **D.** Remove the error and return `null`, so callers can check for it if they want to
+- **A.** Return a value that is either the order or a typed error
+- **B.** Return a short, friendly message in place of each error
+- **C.** Write above the helper that each caller must catch errors
+- **D.** Return `null` in place of the error, and let callers check it
 
-**7.** A tool's code calls `saveOrder(order)` without `await` and then returns "saved". Sometimes the order is never saved. What is the defect? *Choose one.*
+**7.** A tool calls `saveOrder(order)` without `await`, and then returns "saved". Now and then an order is missing, and no error is in the log. What should the developer change? *Choose one.*
 
-- **A.** The database is too slow, so the save must be moved to a Queue for every order
-- **B.** The tool should return the order instead of "saved", so the model can check it
-- **C.** The save is still running when the tool returns, so its error is never seen
-- **D.** The tool needs a retry around `saveOrder`, so a failed save is tried again
+- **A.** Send every order through a queue before it is saved
+- **B.** Return the order in place of "saved"
+- **C.** Wait for the save, and return only after it has ended
+- **D.** Call `saveOrder` a second time when an order is missing
 
-**8.** A server's tests and type check run in CI, but a pull request that edits an existing test to make it pass gets merged. What would block this? *Choose one.*
+**8.** CI runs four steps in one job: the type check, the tests, a style check and a search for secrets. On Monday a pull request failed in the tests. On Tuesday, with the tests repaired, the same request failed because it prints a key. What should the team change, so that the first run shows both problems? *Choose one.*
 
-- **A.** A reviewer who reads every test change carefully before approving any pull request
-- **B.** A longer test suite, so that the edited test is a smaller part of the whole run
-- **C.** A rule in `AGENTS.md` telling coding agents never to edit an existing test
-- **D.** A separate required check that fails when an existing test is removed or changed
+- **A.** Run the search for secrets as the first step of the job
+- **B.** Let the job go on after a failed step, and pass at the end
+- **C.** Ask developers to run all four checks before they push
+- **D.** Give each of the four checks a required job of its own
 
-**9.** An eval shows the model calls `list_orders` when users ask for totals. The team rewrites `get_sales_summary`'s description and the eval passes. How do they keep the gap closed? *Choose one.*
+**9.** An eval showed that the model called `list_orders` when users asked for totals. The team wrote a better description for `get_sales_summary`, and now the eval passes. Descriptions change every week. How should the team make sure that this fault doesn't come back? *Choose one.*
 
-- **A.** Pin the new description in a comment, so nobody changes it without reading the comment
-- **B.** Keep the eval cases in CI, so a later description change that brings the gap back fails the build
-- **C.** Ask users to report wrong answers, so the team can re-run the eval when problems appear
-- **D.** Add an instruction to every other tool's description telling the model not to use it for totals
+- **A.** With a comment above the description that tells its story
+- **B.** With these prompts in the eval that runs before each release
+- **C.** With a form in which users can report a wrong total
+- **D.** With "not for totals" in the description of every other tool
 
-**10.** A developer reads SDK code with `await client.callTool({ name, arguments })` and a returned object with `isError` and `content`. A call returns `isError: true`. What does this mean? *Choose one.*
+**10.** A program calls `await client.callTool({ name, arguments })`. It gets a result with `isError: true` and the text "The date must be in the future". What should the program do with it? *Choose one.*
 
-- **A.** The tool ran, then reported a failure in its result that the model can act on
-- **B.** The network request failed, so the call never reached the server at all
-- **C.** The server crashed, so the client should reconnect before calling another tool
-- **D.** The client rejected the call, because the arguments didn't match the schema
+- **A.** Give the text to the model, which can correct the call
+- **B.** Send the same call again after a short wait
+- **C.** Connect to the server again, and then repeat the call
+- **D.** Stop, and report that the server can't be reached
 
 ### Answers
 
@@ -259,21 +259,21 @@ Which threshold should the team choose? *Choose one.*
 
 **2. A.** The contract lets a boatyard check the cost price, and the supplier's name must stay with Hobart (constraint 1). (B) gives away the one field that boatyards must not see, and leaves out one that they may check. (C) still sends the name to the model, and anything a tool returns can reach the user. (D) is what most shops would choose, because a cost price is usually private. These customers have a right to see it. *Domain 2, Applications and Integration (2.2 Application Boundary and Surface Behavior). Read:* [17.7 What if a record tells the AI what to do?](https://agentfactory.panaversity.org/building-ai-workers/connectors-and-mcp/untrusted-output/)
 
-**3. B.** The service makes no second order for the same reference, and it gives its first answer again (constraint 3). So sending it again is safe, and it also brings the missing answer. (A) makes a second order if the first one did arrive. (C) is the careful way when a repeat makes a second order and the list is always up to date. This list is written at midnight, so an order from this afternoon isn't on it. (D) says something that the tool doesn't know. The order may have arrived. *Domain 2, Applications and Integration (2.4 Integration Resilience). Read:* [19.6 How do you change tables that are in use?](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/changing-the-tables-safely/)
+**3. B.** The service makes no second order for the same reference, and it gives its first answer again (constraint 3). So sending it again is safe, and it also brings the missing answer. (A) makes a second order if the first one did arrive. (C) is the careful way when a repeat makes a second order and the list is always up to date. This list is written at midnight, so an order from this afternoon isn't on it. (D) says something that the tool doesn't know. The order may have arrived. *Domain 2, Applications and Integration (2.4 Integration Resilience). Read:* [Idempotent requests](https://docs.stripe.com/api/idempotent_requests)
 
 **4. D.** A mechanic sees a wrong note at once, so it costs little. A note that exists but isn't found stops the job for a day (constraint 4). At 0.50 no note is missed, and fewer wrong notes come back than at 0.40. (A) is the better choice when a wrong note does harm, because it never gives a note where none exists. Here it would stop five jobs in 40 for nothing. (B) finds the same 40 notes, but gives a wrong note for eight of the ten other questions. (C) hides 13 notes that exist, and stops no more wrong notes than 0.60. *Domain 6, Prompt and Context Engineering (6.4 Grounding and Source Citation). Read:* [19.15 What if the policies do not answer the question?](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/answers-that-cite-or-abstain/)
 
 **5. B.** The contract has changed, so the code is right and the two tests are out of date (constraint 1). The label is made for this: a person decides that a test has to change, and the reason is written down. (A) leaves two tests that can never pass together with the new ones. (C) is right when the tests hold the agreed rule and the agent broke it. Here the tests hold the old rule, which has ended. (D) lets this change through, and after it every later change that breaks a price. *Domain 2, Applications and Integration (2.3 Configuration and SDLC Integration). Read:* [15.7 Checks that block](https://agentfactory.panaversity.org/building-ai-workers/code-review/checks-that-block/)
 
-**6. A.** When the error is part of the type, the type checker reminds every caller. (B) fixes one tool and hides useful errors, (C) relies on memory, and (D) makes the failure easy to ignore. *Domain 6, Prompt and Context Engineering (6.3 Structured Output and Defensive Parsing). Read:* [14.6 Errors as design](https://agentfactory.panaversity.org/building-ai-workers/structuring-programs/errors-as-design/)
+**6. A.** The error is part of the type, so the type check fails for a caller that doesn't handle it. (B) is right for the text that a tool shows in the end. In the helper, it hides what went wrong, and a caller could take the message for an order. (C) helps the next reader, but nothing happens when somebody forgets it. (D) also makes the type checker ask. It is right when "no order" is the only case. Here the caller would not learn what failed. *Domain 6, Prompt and Context Engineering (6.3 Structured Output and Defensive Parsing). Read:* [14.6 Errors as design](https://agentfactory.panaversity.org/building-ai-workers/structuring-programs/errors-as-design/)
 
-**7. C.** Without `await`, the reply goes out before the save finishes, and a failure is lost. (A) and (D) treat a symptom, and (B) doesn't make the save finish. *Domain 2, Applications and Integration (2.4 Integration Resilience). Read:* [14.8 Async and await](https://agentfactory.panaversity.org/building-ai-workers/structuring-programs/async-and-await/)
+**7. C.** Without `await`, the tool answers while the save is still running, so the save can stop early and its error reaches nobody. (A) is right for slow work that may end later. The message to the queue would need an `await` too. (B) gives the model more to read. The order in the answer can still be one that was never saved. (D) is right after a failure that the program has seen. This tool never learns that the save failed. *Domain 2, Applications and Integration (2.4 Integration Resilience). Read:* [14.8 Async and await, "What does `await` do?"](https://agentfactory.panaversity.org/building-ai-workers/structuring-programs/async-and-await/#what-does-await-do)
 
-**8. D.** A check that blocks catches it every time, and a separate job reports it even when other checks fail. (A) and (C) rely on people or words, and (B) doesn't detect the change. *Domain 2, Applications and Integration (2.3 Configuration and SDLC Integration). Read:* [15.7 Checks that block](https://agentfactory.panaversity.org/building-ai-workers/code-review/checks-that-block/)
+**8. D.** The steps of a job stop at the first failure. Jobs run on their own, so each one reports its own problem, and each one can block the merge. (A) shows the key on Monday. Then the failed tests would be hidden until Tuesday. (B) runs every step, but the job is green at the end, so nothing stops the merge. (C) saves time when people do it. The first run in CI would still stop at the tests. *Domain 2, Applications and Integration (2.3 Configuration and SDLC Integration). Read:* [15.7 Checks that block, "What are Brightline's checks?"](https://agentfactory.panaversity.org/building-ai-workers/code-review/checks-that-block/#what-are-brightlines-checks)
 
-**9. B.** Regression evals in CI keep a fix fixed. (A) relies on people, (C) waits for users, and (D) spreads guidance across tools and can confuse other choices. *Domain 6, Prompt and Context Engineering (6.2 Prompt Revision). Read:* [17.6 How do you trust a connector an agent wrote?](https://agentfactory.panaversity.org/building-ai-workers/connectors-and-mcp/specify-generate-verify/)
+**9. B.** A later change that brings the fault back then fails the eval before it reaches users. (A) helps a person who edits this one line. The next fault can come from the description of another tool. (C) finds faults that no test expects. This one is known, and users would meet it first. (D) can help in the one tool that was confused with it. In all of them, it makes each description longer and less clear. *Domain 6, Prompt and Context Engineering (6.2 Prompt Revision). Read:* [17.2 How does the model pick the right tool?, "How does a model choose a tool?"](https://agentfactory.panaversity.org/building-ai-workers/connectors-and-mcp/a-tool-is-its-description/#how-does-a-model-choose-a-tool)
 
-**10. A.** A tool error is a result the model sees, separate from transport failures. (B) and (C) describe transport problems, and (D) would fail before the tool ran. *Domain 2, Applications and Integration (2.2 Application Boundary and Surface Behavior). Read:* [14.9 Reading SDK-shaped code](https://agentfactory.panaversity.org/building-ai-workers/structuring-programs/reading-sdk-code/)
+**10. A.** The server was reached, and it answered with a failure that the model can repair, here with another date. Checks on the input can come back in this way too. (B) is right when a service is busy for a moment. The same date would fail again. (C) is right when the connection is lost. Here a full result came back. (D) is right for a call that gets no result at all, after some tries. *Domain 2, Applications and Integration (2.2 Application Boundary and Surface Behavior). Read:* [Tools, "Error Handling"](https://modelcontextprotocol.io/specification/2026-07-28/server/tools#error-handling)
 
 </details>
 

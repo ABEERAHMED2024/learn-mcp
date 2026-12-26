@@ -213,89 +213,89 @@ Deploy, then give me prompts to try in Claude and ChatGPT that start a report, c
 
 #### Single questions
 
-**9.** Code outside any `step.do` in a Workflow sends an email to the manager. The manager gets the same email several times. Why? *Choose one.*
+**9.** A Workflow's `run` method first sends the manager a "started" email, and then calls its first step. For one run, the manager gets the email three times. What should the developer change? *Choose one.*
 
-- **A.** The email provider retries on its side, so each send is delivered more than once
-- **B.** Code outside steps can run again on replay; put the send inside a named step
-- **C.** The manager's mail client shows one copy per alias, so one send looks like several
-- **D.** The manager's address appears in the params twice, so the loop sends to it twice
+- **A.** Set a variable after the send, and check it before the next one
+- **B.** Put the send in a named step, before the other steps
+- **C.** Let the first step make fewer retries when it fails
+- **D.** Put the run's ID in the subject, so that copies are easy to see
 
-**10.** `get_report_status` takes a run ID and returns the report. A user from another company passes a run ID they guessed and gets the report. What was missing? *Choose one.*
+**10.** `get_report_status` takes a run ID and returns the report. A user passes a run ID that belongs to another company, and gets that company's report. What should the developer add? *Choose one.*
 
-- **A.** A longer run ID, so that guessing one becomes practically impossible
-- **B.** A check that the run's tenant matches the caller's company
-- **C.** A rate limit on the status tool, so guessing many run IDs takes too long
-- **D.** Run IDs built from a hash of the company and a timestamp
+- **A.** A longer, random run ID, which nobody can guess
+- **B.** A check that the run and the caller have the same company
+- **C.** A limit on how often one user can call the status tool
+- **D.** A log line with the user and run ID for each status call
 
-**11.** Developers keep typing the same eight-line prompt to copy a step, changing only the step number each time. What is the best way to reuse it in Claude Code? *Choose one.*
+**11.** Four developers on one repo type the same eight-line prompt whenever they copy a step. Only the step number changes. How should they share it in Claude Code? *Choose one.*
 
-- **A.** A command or skill in the repo's `.claude/` folder, taking the step number
-- **B.** Put the whole prompt in `CLAUDE.md`, so the agent runs it at the start of each session
-- **C.** A `SessionStart` hook that asks which step to copy whenever a session opens
-- **D.** A saved prompt in the team wiki, which each developer pastes in and edits
+- **A.** As a skill in the repo's `.claude/` folder, with the number as input
+- **B.** As a section in the repo's `CLAUDE.md`, with a place for the number
+- **C.** As a `SessionStart` hook in the repo, which asks for the number
+- **D.** As a skill in each developer's home folder, with the number as input
 
-**12.** A learner is about to have Claude in the Code tab add a Workflow with five ordered steps across several files. They want to read and agree on the approach before any source file changes. What should they do? *Choose one.*
+**12.** Claude is about to add a Workflow with five steps, across several files. The learner wants to agree on the approach before any file changes. What should they do in the Code tab? *Choose one.*
 
-- **A.** Choose Accept edits, then read each change in the diff view after it has landed
-- **B.** Ask Claude to describe its approach, then switch to Bypass permissions to save time
-- **C.** Choose Plan mode, review the plan Claude proposes, then switch to a mode that edits
-- **D.** Turn on Worktree, so the edits wait on their own branch until the learner reads them
+- **A.** Choose Accept edits, and read each change in the diff view
+- **B.** Choose Manual, and look at each edit when Claude asks for it
+- **C.** Choose Plan mode, and let Claude edit once the plan is right
+- **D.** Turn on Worktree, and read the finished changes on the branch
 
-**13.** A status tool returns the Workflow's entire saved state, including every page of raw sales data. Answers get slow. What should it return? *Choose one.*
+**13.** A status tool returns the Workflow's whole saved state, with every page of raw orders in it. People only ask "Is my report ready?" and "What does it say?", and the answers have become slow. What should the tool return? *Choose one.*
 
-- **A.** The saved state, paged into chunks of 100 rows, and a cursor for more
-- **B.** The last 50 log lines from the run, so the model can see how far it got
-- **C.** The full saved state, with long field names shortened to save tokens
-- **D.** The run's status, the current step, and the finished report when it is done
+- **A.** The saved state in parts of 100 rows, with a cursor for more
+- **B.** The last 50 lines of the run's log, with the time of each
+- **C.** The whole saved state, with short names for all the fields
+- **D.** The status and current step, and the report once it is done
 
-**14.** A manager approved a report two days ago. They were removed from the company before the publish step runs. What should the publish step do? *Choose one.*
+**14.** A run may wait two weeks for an approval before it reads new data and publishes a report. What should `start_sales_report` pass to the Workflow, so that it can act for the right person at the end? *Choose one.*
 
-- **A.** Re-check the approver's current membership and role just before publishing, and stop if they're gone
-- **B.** Publish, because the approval was valid when it was given and is saved in the Workflow's state
-- **C.** Publish, then send the remaining managers a note that the approver has since left the company
-- **D.** Restart the Workflow from the beginning, so a new manager approves the report from scratch
+- **A.** The company, user and request IDs from the verified token
+- **B.** The user's access token, for the calls that come later
+- **C.** The user's name and role, as they are at the start
+- **D.** The database address and password for this company
 
-**15.** A developer names Workflow steps with the time, such as `step.do("load-" + Date.now(), ...)`. After a restart, finished steps run again. Why? *Choose one.*
+**15.** A Workflow loads 12 pages of orders in a loop and names each step `load-` plus the time of day. When the engine restarts in the middle of a run, the run loads finished pages again. What should the names be? *Choose one.*
 
-- **A.** `Date.now()` is blocked in Workflows, so the name becomes empty and the step can't save its result
-- **B.** Saved results are matched by step name, so a name that changes never matches and the step reruns
-- **C.** Step names must be shorter than ten characters, and longer names make the step's result fail to save
-- **D.** Each restart deletes the saved results, and the time in the name has nothing to do with it
+- **A.** `load-` and a random ID that is made for each page
+- **B.** `load-` and the page's number, from 1 to 12
+- **C.** `load-` and the version of the Worker that runs it
+- **D.** `load-` and the number of tries for this page
 
 ### Answers
 
 <details>
 <summary>Open the answers only after you have answered all fifteen</summary>
 
-**1. A.** A place is gone within an hour, and the manager has until noon the next day. A booking made early can still be cancelled free if she stops the order. (B) makes the tool call wait for minutes, and a call that is cut off leaves a booking that no run knows about. (C) is the usual order, because a step that is hard to undo should come after a person's decision. Here there would be no place left. (D) also comes after her decision, when the places are gone. *Domain 1, Agents and Workflows (1.1 Architecture and Runtime Selection). Read:* [20.14 How does a program sign in with no person?](https://agentfactory.panaversity.org/building-ai-workers/mcp-apps/machines-with-no-person/)
+**1. A.** A place is gone within an hour, and the manager has until noon the next day. A booking made early can still be cancelled free if she stops the order. (B) makes the tool call wait for minutes, and a call that is cut off leaves a booking that no run knows about. (C) is the usual order, because a step that is hard to undo should come after a person's decision. Here there would be no place left. (D) also comes after her decision, when the places are gone. *Domain 1, Agents and Workflows (1.1 Architecture and Runtime Selection). Read:* [Sleeping and retrying](https://developers.cloudflare.com/workflows/build/sleeping-and-retrying/#register-rollback-handlers)
 
-**2. B.** The order is signed and checked already, so no answer means that it goes out (constraint 1). The event is there to stop an order, not to allow it. (A) adds a decision that the company doesn't ask for. (C) gives her time that the rule doesn't give, and the ferry may leave. (D) is right for a step that needs a yes, such as a payment or a deletion. Here a yes was never needed. *Domain 1, Agents and Workflows (1.1 Architecture and Runtime Selection). Read:* [20.14 How does a program sign in with no person?](https://agentfactory.panaversity.org/building-ai-workers/mcp-apps/machines-with-no-person/)
+**2. B.** The order is signed and checked already, so no answer means that it goes out (constraint 1). The event is there to stop an order, not to allow it. (A) adds a decision that the company doesn't ask for. (C) gives her time that the rule doesn't give, and the ferry may leave. (D) is right for a step that needs a yes, such as a payment or a deletion. Here a yes was never needed. *Domain 1, Agents and Workflows (1.1 Architecture and Runtime Selection). Read:* [Events and parameters](https://developers.cloudflare.com/workflows/build/events-and-parameters/#wait-for-events)
 
-**3. A.** The first call may have made a booking, and only a person can see it. The run pauses until the office tells it what the website shows. (B) moves the problem to the new run, which books a place again. (C) is the best cure when a service knows a number that it has seen before. This one ignores it. (D) is what a step does by itself, and it is fine when a second call does no harm. Here each call can book another place. *Domain 2, Applications and Integration (2.4 Integration Resilience). Read:* [19.6 How do you change tables that are in use?](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/changing-the-tables-safely/)
+**3. A.** The first call may have made a booking, and only a person can see it. The run pauses until the office tells it what the website shows. A Workflow repeats a failed step by itself, so this step must be told not to. (B) moves the problem to the new run, which books a place again. (C) is the best cure when a service knows a number that it has seen before. This one ignores it. (D) is what a step does by itself, and it is fine when a second call does no harm. Here each call can book another place. *Domain 2, Applications and Integration (2.4 Integration Resilience). Read:* [Rules of Workflows](https://developers.cloudflare.com/workflows/build/rules-of-workflows/#ensure-apibinding-calls-are-idempotent)
 
-**4. B.** The booking was made with the saved address, and the papers must match the booking (constraint 2). A saved step result stays the same for the whole run. (A) adds a person's check, but the papers still wouldn't match the booking. (C) is the better habit when a step acts on something that must be up to date, such as a person's role. Here the papers and the booking would differ. (D) pays for two places. A different address needs a new order (constraint 2). *Domain 2, Applications and Integration (2.4 Integration Resilience). Read:* [19.5 Where does each fact belong?](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/third-normal-form-in-detail/)
+**4. B.** The booking was made with the saved address, and the papers must match the booking (constraint 2). A saved step result stays the same for the whole run. (A) adds a person's check, but the papers still wouldn't match the booking. (C) is the better habit when a step acts on something that must be up to date, such as a person's role. Here the papers and the booking would differ. (D) pays for two places. A different address needs a new order (constraint 2). *Domain 2, Applications and Integration (2.4 Integration Resilience). Read:* [19.5 Where does each fact belong?, "When is a copy not a copy?"](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/third-normal-form-in-detail/#when-is-a-copy-not-a-copy)
 
-**5. C.** Nine steps make nine calls, which fits the day's limit (constraint 1). If one call fails, only that step runs again. (A) is the finest division, so a retry repeats the least work. But it needs 900 calls, and 50 are allowed. (B) makes all nine calls again when the last one fails, so many shops get the same letter twice. (D) gives each shop its own status, and also needs 900 calls. *Domain 1, Agents and Workflows (1.1 Architecture and Runtime Selection). Read:* [19.6 How do you change tables that are in use?](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/changing-the-tables-safely/)
+**5. C.** Nine steps make nine calls, which fits the day's limit (constraint 1). If one call fails, only that step runs again. (A) is the finest division, so a retry repeats the least work. But it needs 900 calls, and 50 are allowed. (B) makes all nine calls again when the last one fails, so many shops get the same letter twice. (D) gives each shop its own status, and also needs 900 calls. *Domain 1, Agents and Workflows (1.1 Architecture and Runtime Selection). Read:* [Rules of Workflows](https://developers.cloudflare.com/workflows/build/rules-of-workflows/#make-your-steps-granular)
 
-**6. B.** All the shops get their statement on the same day, or none does (constraint 2). Nothing has gone out yet, so the run can still wait. (A) is good practice when the letters have nothing to do with each other, because two bad rows shouldn't hold up 898 good ones. (C) puts two shops a day behind the others, which the company wants to avoid. (D) loses more than two letters, because the service refuses the whole call that has a bad address in it. *Domain 2, Applications and Integration (2.4 Integration Resilience). Read:* [19.11 How does each company keep its own rules and data?](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/each-companys-own-rules-and-data/)
+**6. B.** All the shops get their statement on the same day, or none does (constraint 2). Nothing has gone out yet, so the run can still wait. (A) is good practice when the letters have nothing to do with each other, because two bad rows shouldn't hold up 898 good ones. (C) puts two shops a day behind the others, which the company wants to avoid. (D) loses more than two letters, because the service refuses the whole call that has a bad address in it. *Domain 2, Applications and Integration (2.4 Integration Resilience). Read:* [19.9 What if the last call's company is still set?, "What is a transaction?"](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/one-company-per-transaction/#what-is-a-transaction)
 
-**7. D.** The numbers are ready only when she has closed the month, and the statements go out that same day (constraint 3). No date in the calendar tells the server when that is. (A) is the usual start for a monthly job that runs without a person. On the 1st, some bills may still be missing. (B) waits a fixed time, and it knows no more about the closing than a schedule does. (C) is late enough for the bills, but the statements should have gone out on the day of the closing. *Domain 1, Agents and Workflows (1.1 Architecture and Runtime Selection). Read:* [20.14 How does a program sign in with no person?](https://agentfactory.panaversity.org/building-ai-workers/mcp-apps/machines-with-no-person/)
+**7. D.** The numbers are ready only when she has closed the month, and the statements go out that same day (constraint 3). No date in the calendar tells the server when that is. (A) is the usual start for a monthly job that runs without a person. On the 1st, some bills may still be missing. (B) waits a fixed time, and it knows no more about the closing than a schedule does. (C) is late enough for the bills, but the statements should have gone out on the day of the closing. *Domain 1, Agents and Workflows (1.1 Architecture and Runtime Selection). Read:* [Trigger Workflows](https://developers.cloudflare.com/workflows/build/trigger-workflows/)
 
-**8. C.** Every shop gets a new statement after a correction (constraint 3). The new closing makes this a different job, and a repeated call for the same closing still finds the same run. (A) protects the shops from a second copy when a call is repeated. But this is a new closing, not a repeated call. (B) sends fewer letters, but the rule asks for a new statement for every shop. (D) sends the corrected statements, but if the call is repeated, nothing stops a third set. *Domain 2, Applications and Integration (2.4 Integration Resilience). Read:* [19.6 How do you change tables that are in use?](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/changing-the-tables-safely/)
+**8. C.** Every shop gets a new statement after a correction (constraint 3). The new closing makes this a different job, and a repeated call for the same closing still finds the same run. (A) protects the shops from a second copy when a call is repeated. But this is a new closing, not a repeated call. (B) sends fewer letters, but the rule asks for a new statement for every shop. (D) sends the corrected statements, but if the call is repeated, nothing stops a third set. *Domain 2, Applications and Integration (2.4 Integration Resilience). Read:* [Rules of Workflows](https://developers.cloudflare.com/workflows/build/rules-of-workflows/#instance-ids-are-unique)
 
-**9. B.** Only a step's result is saved; code outside steps may run again when the run resumes. (A), (C) and (D) invent causes. *Domain 1, Agents and Workflows (1.3 Agent Pattern Diagnosis). Read:* [17.4 What if a different copy answers the next call?](https://agentfactory.panaversity.org/building-ai-workers/connectors-and-mcp/stateless-servers/)
+**9. B.** The engine can restart during a run, and code outside the steps then runs again. A finished step is saved, so it isn't repeated. (A) works within one pass through the code, but the variable is empty after a restart. (C) helps when the step itself sends the email, and here the send is outside every step. (D) helps the manager to see that the emails belong together, but three still arrive. *Domain 1, Agents and Workflows (1.3 Agent Pattern Diagnosis). Read:* [Rules of Workflows](https://developers.cloudflare.com/workflows/build/rules-of-workflows/#avoid-doing-side-effects-outside-of-a-stepdo)
 
-**10. B.** Every lookup checks ownership against the caller's company. (A) and (D) rely on IDs being hard to guess, and (C) slows guessing but doesn't stop a correct guess. *Domain 7, Security and Safety (7.2 Deterministic Guardrails and Least Privilege). Read:* [18.12 What can still leak after the token is checked?](https://agentfactory.panaversity.org/building-ai-workers/securing-connectors/what-else-carries-the-company/)
+**10. B.** The ID says which run is meant, and the check decides whether this caller may see it. (A) makes a lucky guess very unlikely, and it is a good habit. But an ID can also be copied from a chat or a log, and then it opens the report. (C) slows down a script that tries many IDs, and one right ID is enough. (D) helps to find out later who read what. By then, the report has already gone to the other company. *Domain 7, Security and Safety (7.2 Deterministic Guardrails and Least Privilege). Read:* [18.12 What can still leak after the token is checked?](https://agentfactory.panaversity.org/building-ai-workers/securing-connectors/what-else-carries-the-company/)
 
-**11. A.** A shared, parameterised command or skill makes a repeated procedure one step. (D) still means pasting and editing by hand every time, (B) runs it when nobody asked, and (C) fires on every session instead of when someone wants a copy. *Domain 3, Claude Code (3.2 Claude Code Customization and Extension). Read:* [16.4 Who starts a skill: you or the agent](https://agentfactory.panaversity.org/building-ai-workers/skills-and-plugins/commands-and-who-may-start-them/)
+**11. A.** Each developer types one short command with the number, and a change to the skill reaches all four through Git. (B) is right for rules that count in every session. These eight lines would be loaded each time, also when nobody copies a step. (C) is right for something that must happen at the start of every session, such as loading the state of the branch. Copying a step is rare. (D) is right for a personal habit. Here four copies would soon differ. *Domain 3, Claude Code (3.2 Claude Code Customization and Extension). Read:* [16.4 Who starts a skill: you or the agent](https://agentfactory.panaversity.org/building-ai-workers/skills-and-plugins/commands-and-who-may-start-them/)
 
-**12. C.** Plan mode explores the code and proposes a plan without editing source files, so the approach is agreed first. (A) reviews after the change, (B) removes the checks it was meant to give, and (D) still edits files, only on another branch. *These app details were checked against Anthropic's docs in December 2026, and the app's names may change.* *Domain 3, Claude Code (3.1 Claude Code Operation). Read:* [12.3 Permissions, and plan before you act](https://agentfactory.panaversity.org/building-ai-workers/agentic-coding/permissions-and-plan/)
+**12. C.** In Plan mode, Claude reads the code and proposes the whole approach, and it edits no source file until the learner agrees. (A) is quick for small changes that are easy to undo. Here the learner would see the approach only after the files have changed. (B) shows each edit before it is made, which suits sensitive files. But the learner sees one edit at a time, not the approach, and the first file changes before the last one is known. (D) keeps the changes apart from other work, and here all of them would be written before the learner has agreed. *These app details were checked against Anthropic's docs in December 2026, and the app's names may change.* *Domain 3, Claude Code (3.1 Claude Code Operation). Read:* [12.3 Permissions, and plan before you act](https://agentfactory.panaversity.org/building-ai-workers/agentic-coding/permissions-and-plan/)
 
-**13. D.** Shape the result to what the model needs. (A) still feeds raw data to the model a page at a time, (B) gives noisy logs instead of a status and result, and (C) trims a little text while every page of raw data still comes back. *Domain 8, Tools and MCP (8.1 Tool Design and Response Shaping). Read:* [17.2 How does the model pick the right tool?](https://agentfactory.panaversity.org/building-ai-workers/connectors-and-mcp/a-tool-is-its-description/)
+**13. D.** This answers both questions, and nothing else goes through the model. (A) is right when people want to look through the orders themselves. Here the model would read page after page to find a status. (B) helps a developer who looks for a fault. A user's question needs one line of it, and the report isn't in there. (C) makes the answer a little shorter, but all the raw orders are still in it. *Domain 8, Tools and MCP (8.1 Tool Design and Response Shaping). Read:* [17.2 How does the model pick the right tool?](https://agentfactory.panaversity.org/building-ai-workers/connectors-and-mcp/a-tool-is-its-description/)
 
-**14. A.** Authority is checked at the moment of the consequential action, not only when the work began. (B) trusts a right that no longer exists, (C) publishes first and reports later, and (D) redoes all the work when the step only needed to stop. *Domain 7, Security and Safety (7.2 Deterministic Guardrails and Least Privilege). Read:* [20.14 How does a program sign in with no person?](https://agentfactory.panaversity.org/building-ai-workers/mcp-apps/machines-with-no-person/)
+**14. A.** The IDs stay true for two weeks. Just before it publishes, the step uses them to read the person's role again. (B) puts a secret in the run's saved data, and the token will have run out long before the end. (C) saves a lookup, but the person may have lost this role in the meantime. (D) puts a password in the saved data. The tenant router finds the right database from the company's ID. *Domain 7, Security and Safety (7.2 Deterministic Guardrails and Least Privilege). Read:* [18.12 What can still leak after the token is checked?](https://agentfactory.panaversity.org/building-ai-workers/securing-connectors/what-else-carries-the-company/)
 
-**15. B.** Step names must be fixed, as the Workflow matches each step with its saved result by name. (A) invents a rule; the problem is a name that changes; (C) invents a length limit; and (D) is false; keeping results across restarts is the point of durable execution. *Domain 4, Eval, Testing, and Debugging (4.2 Failure-Mode Diagnosis). Read:* [17.4 What if a different copy answers the next call?](https://agentfactory.panaversity.org/building-ai-workers/connectors-and-mcp/stateless-servers/)
+**15. B.** The Workflow finds a saved result by the step's name, so a page must get the same name each time. (A) is right for the key of a new record. Here the code runs again and makes new IDs, so no saved result is found. (C) stays the same until the next deploy, and it is the same for all 12 pages. (D) is useful in a log, but the number changes with each try, so the name changes too. *Domain 4, Eval, Testing, and Debugging (4.2 Failure-Mode Diagnosis). Read:* [Rules of Workflows](https://developers.cloudflare.com/workflows/build/rules-of-workflows/#name-steps-deterministically)
 
 </details>
 

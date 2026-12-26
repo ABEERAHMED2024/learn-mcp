@@ -224,54 +224,54 @@ Deploy, then walk me through a test-mode purchase, hitting a limit and upgrading
 
 #### Single questions
 
-**9.** A user asks to upgrade to the Pro plan from inside Claude. How should payment happen? *Choose one.*
+**9.** A Stripe webhook says that a checkout has been paid. The server created that checkout for one company, and now it has to give the plan to that same company. How should the webhook handler find the company? *Choose one.*
 
-- **A.** A widget embeds Stripe's card element inside the chat frame
-- **B.** A URL-mode elicitation opens Stripe Checkout outside the chat
-- **C.** An OAuth sign-in to Stripe, then the server charges the account
-- **D.** The server charges the saved card after a form-mode yes or no
+- **A.** By the company name that the buyer typed in the checkout form
+- **B.** By the session ID, which was saved for the company at the start
+- **C.** By the email address of the person who paid on Stripe's page
+- **D.** By the company in the user's token, as in every tool call
 
-**10.** Stripe sends the same `checkout.session.completed` webhook twice, and a company is upgraded twice, extending its trial. What should the handler do? *Choose one.*
+**10.** Stripe sends the same `checkout.session.completed` event twice, a minute apart. The handler checks the signature, and both events are real. The company gets 100 extra runs twice. What should change? *Choose one.*
 
-- **A.** Verify the signature, and record each event ID so repeats do nothing
-- **B.** Reject the second event with an error, so that Stripe stops sending it
-- **C.** Lock the company row with SELECT FOR UPDATE while applying the upgrade
-- **D.** Return 200 at once, and run the upgrade later in a queue consumer
+- **A.** Save each event's ID with the change, and skip an ID that is known
+- **B.** Answer the second event with an error, so that Stripe stops sending it
+- **C.** Lock the company's row while the handler adds the runs
+- **D.** Answer with 200 at once, and let a queue add the runs
 
-**11.** A learner keeps a personal `check-checklist` skill in `~/.claude/skills/` on their Mac. It works in local Code tab sessions but not in a cloud session on their fork. What is the most likely reason? *Choose one.*
+**11.** A learner keeps a skill in `~/.claude/skills/` on a Mac. It works in local sessions, but cloud sessions don't find it. The learner wants it in the cloud sessions of every repository, and doesn't want it in any repository. What should the learner do? *Choose one.*
 
-- **A.** Cloud sessions load skills enabled for the Claude account, not `~/.claude/skills/`
-- **B.** Code tab skills work only once they are packaged and published inside a plugin
-- **C.** Cloud sessions run no skills at all, so the checklist has to be pasted as a prompt
-- **D.** The skill's folder has to be renamed so it sorts ahead of every built-in command
+- **A.** Enable the skill for the learner's Claude account
+- **B.** Put the skill in a plugin, and enable it in the user settings
+- **C.** Paste the skill's steps into the first message of a session
+- **D.** Commit the skill to `.claude/skills/` in each repository
 
-**12.** Stockroom wants its server in Claude's directory. Which preparation does a reviewer expect? *Choose one.*
+**12.** Stockroom has sent its server to Claude's directory. A reviewer wants to try each tool, and the server needs a sign-in. What should Stockroom give the reviewer? *Choose one.*
 
-- **A.** A link to the GitHub repository, so the reviewer can read the source
-- **B.** A load test report showing the server handles 1,000 calls a minute
-- **C.** The checklist, privacy policy, terms, a test account and screenshots
-- **D.** A SOC 2 Type II audit report and a signed data processing agreement
+- **A.** The sign-in of a small customer who has agreed to it
+- **B.** A video in which each tool is used and explained
+- **C.** A sign-in to a test company with sample orders
+- **D.** An address without a sign-in, with the same tools
 
-**13.** To test billing, a developer adds a Stripe MCP server to Claude Code. Which configuration fits this bootcamp? *Choose one.*
+**13.** To test billing, a developer adds a Stripe MCP server to Claude Code. It needs a key, and only this developer and this project will use it. Which setup fits? *Choose one.*
 
-- **A.** A test-mode key at user scope, so it works the same in every project
-- **B.** A restricted live key with read-only permissions, at project scope
-- **C.** A test-mode key at project scope, saved in the committed `.mcp.json` file
-- **D.** A test-mode key at project scope, with every write set to ask before it runs
+- **A.** A test-mode key at user scope, with every write set to ask first
+- **B.** A live key that can only read, at local scope for this project
+- **C.** A test-mode key at project scope, in the shared `.mcp.json`
+- **D.** A test-mode key at local scope, with every write set to ask first
 
-**14.** The Stripe webhook handler parses the JSON body, then verifies the signature, and verification always fails. What is the fix? *Choose one.*
+**14.** The webhook handler reads the body as JSON, and then checks Stripe's signature. The check fails for every event. The secret is the right one, and the server's clock is correct. What should change? *Choose one.*
 
-- **A.** Turn off the signature checks in test mode, and turn them back on before the server goes live
-- **B.** Verify the signature on the raw request body with the webhook secret, then parse the event
-- **C.** Verify the signature against the parsed object after converting it back to a JSON string
-- **D.** Check the request's IP address against Stripe's list instead of using the signature
+- **A.** Let the check accept events that are up to an hour old
+- **B.** Check the raw body first, and read it as JSON afterwards
+- **C.** Turn the JSON back into text, and check that text
+- **D.** Accept events that come from Stripe's own IP addresses
 
-**15.** A learner wants to test checkout on their build machine. Which keys should they use? *Choose one.*
+**15.** The server goes live. The Worker creates checkout sessions and reads subscriptions. A separate program reads the payouts each night for the bookkeeper. Which Stripe keys should the two programs use? *Choose one.*
 
-- **A.** Live keys and a small real payment, refunded later, to match production
-- **B.** Live keys, but kept only in `.dev.vars`, which is git-ignored and never leaves the laptop
-- **C.** Stripe test-mode keys and test cards in a bootcamp-only account, with live keys off it
-- **D.** No keys: mock Stripe in the tests, and try real checkout for the first time in production
+- **A.** One key with the rights that both need, kept as a secret in each
+- **B.** One key with all rights, replaced on the first day of each month
+- **C.** Two keys, each with only the rights that its own program needs
+- **D.** A publishable key for the Worker, and a secret key for the report
 
 ### Answers
 
@@ -294,19 +294,19 @@ Deploy, then walk me through a test-mode purchase, hitting a limit and upgrading
 
 **8. A.** The contract gives the full service until 14 January, so the plan is still active (constraint 3). (B) takes away most of the runs, which the contract still promises. (C) is a mild way to remind a customer, but the contract promises the full service in these days. (D) is the usual answer to a company whose plan has ended. This plan has not ended yet. *Domain 7, Security and Safety (7.2 Deterministic Guardrails and Least Privilege). Read:* [17.9 How do you charge for a connector?](https://agentfactory.panaversity.org/building-ai-workers/connectors-and-mcp/charging-for-a-connector/)
 
-**9. B.** Payment happens on Stripe's page, reached by a URL-mode link, so card details and the payment approval stay outside the chat. (A) still takes card details inside the chat's frame, (C) confuses signing in with paying and charges with no approval on Stripe, and (D) approves a payment in form mode, which is meant for simple confirmations. *Domain 7, Security and Safety (7.2 Deterministic Guardrails and Least Privilege). Read:* [20.15 How do the pieces fit together?](https://agentfactory.panaversity.org/building-ai-workers/mcp-apps/how-the-pieces-fit/)
+**9. B.** The server wrote down which company the session is for when it created it, so the answer comes from its own record. (A) is useful on an invoice. As a key it is unsafe: a person typed it, so it can be misspelt, or be the name of another customer. (C) can fit two companies or none, since the payer may use a private address. (D) is right for tool calls. Stripe sends this event, so there is no user and no token. *Domain 7, Security and Safety (7.2 Deterministic Guardrails and Least Privilege). Read:* [18.10 Which company is this request for?, "Where does the company come from?"](https://agentfactory.panaversity.org/building-ai-workers/securing-connectors/where-the-tenant-comes-from/#where-does-the-company-come-from)
 
-**10. A.** Webhooks are verified and handled idempotently. (B) can lose a real retry, (C) only serializes the two upgrades so both still apply, and (D) moves the work but still applies each copy. *Domain 2, Applications and Integration (2.4 Integration Resilience). Read:* [19.6 How do you change tables that are in use?](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/changing-the-tables-safely/)
+**10. A.** The second event has the same ID, so the handler sees that the work is done and changes nothing. (B) does the opposite. After an error, Stripe sends the event again. (C) is right when two changes happen at the same moment. Here they come one after the other, and both would still be added. (D) is good when the work is slow, and Stripe advises a quick answer. The queue would add the runs twice too. *Domain 2, Applications and Integration (2.4 Integration Resilience). Read:* [Receive Stripe events in your webhook endpoint, "Handle duplicate events"](https://docs.stripe.com/webhooks#handle-duplicate-events)
 
-**11. A.** A cloud session runs on Anthropic's machines, so it can't read the Mac's `~/.claude/skills/` folder; it loads the account's skills, and skills committed in the repo's `.claude/skills/` travel with the fork. (B) and (D) are not requirements, and (C) is false. *These app details were checked against Anthropic's docs in December 2026, and the app's names may change.* *Domain 3, Claude Code (3.2 Claude Code Customization and Extension). Read:* [16.1 From a prompt you repeat to a skill](https://agentfactory.panaversity.org/building-ai-workers/skills-and-plugins/from-a-prompt-to-a-skill/)
+**11. A.** A cloud session can't read a folder on the Mac, but it loads the skills that are enabled for the account. (B) is right for sharing several pieces with a team. A plugin that is enabled only in the user settings doesn't load in the cloud either. (C) works for one session. It has to be done again each time, and the copies soon differ. (D) is the usual way when everybody who works on a repository needs the skill. The learner doesn't want it there. *These app details were checked against Anthropic's docs in December 2026, and the app's names may change.* *Domain 3, Claude Code (3.2 Claude Code Customization and Extension). Read:* [Extend Claude with skills, "Use skills in Cowork and cloud sessions"](https://code.claude.com/docs/en/skills#skills-in-cowork-and-cloud-sessions)
 
-**12. C.** Directory review needs the materials a reviewer checks. (A), (B) and (D) are not on the directory's review list. *Domain 8, Tools and MCP (8.2 MCP Server Development and Integration). Read:* [MCP Apps field guide F2, The interactive-connector checklist](https://agentfactory.panaversity.org/building-ai-workers/mcp-apps/field-guide-mcp-apps/#f2-the-interactive-connector-checklist)
+**12. C.** The reviewer uses the real sign-in and every tool, and sees nobody's business data. (A) shows real use, but a customer's records and customers would be open to a stranger, and a test could change them. (B) is good on a sales page. The reviewer has to run the tools, not watch them. (D) saves the reviewer a step. It isn't the server that users will get, and it is open to everybody who finds the address. *Domain 8, Tools and MCP (8.2 MCP Server Development and Integration). Read:* [Connector pre-submission checklist, "Understand how Anthropic reviews connectors"](https://claude.com/docs/connectors/building/review-criteria#understand-how-anthropic-reviews-connectors)
 
-**13. D.** Test mode, project scope and approval for writes keep a mistake harmless. (A) shares the key with every project, (B) still exposes live customers, and (C) commits a key to the repo for anyone who can read it. *Domain 3, Claude Code (3.2 Claude Code Customization and Extension). Read:* [16.9 Installing is a trust decision](https://agentfactory.panaversity.org/building-ai-workers/skills-and-plugins/installing-is-a-trust-decision/)
+**13. D.** Local scope keeps the server private to the developer and to this one project, and test mode means that a mistake costs nothing. (A) is right for a server that the developer uses everywhere. Here every other project would get it too. (B) can't change anything, but it lets the agent read the records of real customers. A billing test also has to write. (C) is right for a server that the whole team uses. That file is committed, so a key in it would be shared as well. *Domain 3, Claude Code (3.2 Claude Code Customization and Extension). Read:* [Connect Claude Code to tools via MCP](https://code.claude.com/docs/en/mcp)
 
-**14. B.** The signature covers the exact bytes Stripe sent, so it is checked on the raw body. (A) builds a habit of skipping the check, (C) produces different bytes, so it still fails, and (D) trusts a weaker signal. *Domain 7, Security and Safety (7.3 API Key and Credential Handling). Read:* [17.9 How do you charge for a connector?](https://agentfactory.panaversity.org/building-ai-workers/connectors-and-mcp/charging-for-a-connector/)
+**14. B.** Stripe signs the exact bytes that it sends, so the check needs those bytes. (A) helps when the clocks differ or an event comes late. The clock is correct here, and a longer time makes it easier to send an old event again. (C) gives other bytes, for example with other spaces, so the check still fails. (D) can be a second guard. It doesn't show that the content is unchanged. *Domain 7, Security and Safety (7.3 API Key and Credential Handling). Read:* [Receive Stripe events in your webhook endpoint, "Verify events are sent from Stripe"](https://docs.stripe.com/webhooks#verify-events)
 
-**15. C.** Test mode exercises the whole flow with no money at stake, and keeps production credentials off a machine where code is being written. (A) moves real money and puts live keys at risk, (B) still keeps live keys on the build machine, and (D) never tests the real integration before users do. *Domain 7, Security and Safety (7.3 API Key and Credential Handling). Read:* [17.9 How do you charge for a connector?](https://agentfactory.panaversity.org/building-ai-workers/connectors-and-mcp/charging-for-a-connector/)
+**15. C.** If one key leaks, it opens only what that program does, and it can be replaced without stopping the other. (A) is less work, but a leak from the nightly program could then create checkouts too. (B) makes the time after a leak shorter. Until the change, the key can do everything in the account. (D) mixes up two kinds of key. A publishable key is made for pages in a browser, and it can't read subscriptions. *Domain 7, Security and Safety (7.3 API Key and Credential Handling). Read:* [API keys, "Use one secret key per service or use case"](https://docs.stripe.com/keys#use-one-key-per-service)
 
 </details>
 

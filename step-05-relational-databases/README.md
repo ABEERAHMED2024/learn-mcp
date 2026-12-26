@@ -157,7 +157,7 @@ Apply the migrations to a fresh Neon branch, set the secret, deploy, and give me
 >
 > 1. An order leaves the warehouse only after the customer has paid for it.
 > 2. A customer has one address. New orders can wait for weeks, and if the customer moves, they go to the new address. The delivery company keeps its own record of where each order went.
-> 3. The bookkeeper, Defne, has the bank's papers and can correct the sheet in the first week.
+> 3. The bookkeeper, Defne, has the bank's papers and can correct the sheet in the first week. Later she checks the tables against the sheet, and each row of the sheet must be one line there.
 
 **1.** What should the primary key of `order_items` be? *Choose one.*
 
@@ -191,7 +191,7 @@ Apply the migrations to a fresh Neon branch, set the secret, deploy, and give me
 
 > Cebu School Goods sells uniforms, bags and paper to schools in the Philippines. All its orders since January 2023 are in Neon, and its staff ask Claude about them through Stockroom's read-only tools. Behind each tool stands a fixed query with parameters.
 >
-> The table `schools` has 240 rows. Of these schools, 35 have never ordered anything, and 12 have no e-mail address. The others have placed 1,900 orders together.
+> The table `schools` has 240 rows. Of these schools, 12 have no e-mail address, and 35 have never ordered anything. All the orders together number 1,900.
 >
 > Each school sets the dates of its own terms, and they are different every year. The staff know them, but they are not in the database.
 >
@@ -210,8 +210,8 @@ Apply the migrations to a fresh Neon branch, set the secret, deploy, and give me
 **6.** The staff ask how many schools are on the list, and the tool says 205. What is the most likely mistake in its query? *Choose one.*
 
 - **A.** It counts the column `email`, so it skips the empty cells
-- **B.** It counts the rows of a join, so a school counts once per order
-- **C.** It joins `schools` to `orders` before it counts the schools
+- **B.** It counts all the rows that a join with `orders` gives
+- **C.** It counts each school once, but after a join with `orders`
 - **D.** It stops at a `LIMIT` that is lower than the number of schools
 
 **7.** The staff want the best-selling products for a school's last term. What should `top_products` take as its input, next to the school? *Choose one.*
@@ -230,33 +230,33 @@ Apply the migrations to a fresh Neon branch, set the secret, deploy, and give me
 
 #### Single questions
 
-**9.** An `order_items` table has the key `(order_id, product_id)` and also a `product_name` column. Which normal form does this break, and why? *Choose one.*
+**9.** `order_items` has the key `(order_id, product_id)`, and also holds `product_name` and `unit_price`. Prices change every month, and an old order must keep the price of its day. When a product gets a new name, all reports should show the new one. Which column should leave `order_items`? *Choose one.*
 
-- **A.** Second normal form, because `product_name` depends on only part of the key, the product
-- **B.** First normal form, because `product_name` holds more than one value in each cell
-- **C.** Third normal form, because `product_name` depends on `order_id`, which is a non-key column
-- **D.** None, as long as the code that renames a product also updates `product_name` in every order line
+- **A.** `product_name`, because it depends on the product alone
+- **B.** `unit_price`, because `products` has a price as well
+- **C.** Both, because each value is repeated on many order lines
+- **D.** Neither, because a nightly job can copy each new name
 
-**10.** A learner edits the project instructions to add a rule about migrations while a thread is already building step 5. What happens to that running thread? *Choose one.*
+**10.** For three hours, one thread has built the tables of a step. Now Claude edits a migration as if its first version were still there, and forgets a rule from the first message. The tables are finished and committed. The next job is the read-only tools. What should the learner do? *Choose one.*
 
-- **A.** It restarts at once with the new instructions and loses the work it has done so far
-- **B.** It picks up the change on its next turn, because instructions are reread every turn
-- **C.** It stops and waits for the learner to approve the new instructions inside the thread
-- **D.** It keeps its old instructions, so the learner tells it the new rule in its own thread
+- **A.** Repeat the rule in this thread, and then ask for the tools
+- **B.** Compact this thread into a summary, and then ask for the tools
+- **C.** Give this thread a stronger model, and then ask for the tools
+- **D.** Have the thread write down where things stand, and start a new one
 
-**11.** A team wants Claude to answer questions such as "who were our top customers last month?" from Neon. One proposal is a tool that runs any SQL the model writes. Which design is safer and still useful? *Choose one.*
+**11.** A team wants Claude to answer questions such as "Who were our top customers last month?" from its Postgres tables. The managers ask about ten different things, in many different words. Which design is safest and still useful to them? *Choose one.*
 
-- **A.** Allow any SQL, but run it inside a transaction that is always rolled back, so nothing is ever changed
-- **B.** A tool that takes one of several named questions and runs a fixed, reviewed, parameterized query
-- **C.** Allow only `SELECT` statements, checked with a regular expression before the query is sent
-- **D.** Let the model write SQL, and show it to the user to approve before the server runs each query
+- **A.** A tool that runs the model's SQL in a transaction, and then undoes it
+- **B.** A tool with ten named questions, each with a fixed query behind it
+- **C.** A tool that runs the model's SQL, if it begins with `SELECT`
+- **D.** A tool that shows the model's SQL to the manager before it runs
 
-**12.** A developer's tool builds SQL like `"SELECT * FROM orders WHERE customer_name = '" + name + "'"`. A customer's name includes a single quote, and the tool fails. What is the root problem and fix? *Choose one.*
+**12.** A tool puts a customer's name into its SQL text between two quotes. It works until someone asks about "O'Brien Stores", and then the query fails. How should the developer repair it? *Choose one.*
 
-- **A.** The query concatenates input into SQL; pass `name` as a query parameter so the driver handles it
-- **B.** The column is too short for some names; widen it so names with quotes can be stored and matched
-- **C.** The driver doesn't support Unicode names; switch to a driver that encodes names before sending them
-- **D.** Names should be stored without punctuation; strip quotes from every name before inserting it
+- **A.** Send the name as a parameter, beside the text of the query
+- **B.** Write each quote in the name twice before it goes into the text
+- **C.** Refuse every name with a quote, in the tool's input schema
+- **D.** Run the query with a role that can only read this table
 
 **13.** A developer changes a table's shape by editing the original `001_create_tables.sql` file and re-running it on their database. Teammates' databases and production now differ. What should they have done? *Choose one.*
 
@@ -265,12 +265,12 @@ Apply the migrations to a fresh Neon branch, set the secret, deploy, and give me
 - **C.** Added a new numbered migration that makes the change, so every database applies it once in order
 - **D.** Edited the original file, then run a script that compares each database's schema and fixes any drift
 
-**14.** A Neon connection string with the database password must reach the Worker. Where should it go for production? *Choose one.*
+**14.** A learner wants Claude to run the migration script against Neon. The script runs on the learner's computer and needs the connection string, which holds the database password. How should the script get it? *Choose one.*
 
-- **A.** In `cloudflare.config.ts` as a text binding, with that file listed in `.gitignore`
-- **B.** In a Worker secret, with a local `.dev.vars` file that git ignores for development
-- **C.** In a git-ignored `.dev.vars` file, which `cf` uploads with each deploy
-- **D.** In a KV value the Worker reads on each request, keyed by the environment's name
+- **A.** From the chat, where the learner pastes it for Claude
+- **B.** From a file on the computer that git ignores
+- **C.** From `cloudflare.config.ts`, next to the other settings
+- **D.** From the Worker's secret, which the script asks for
 
 **15.** A developer wants every new SQL migration reviewed for a missing `org_id` and a missing down step. The review reads many files, and they don't want its output to fill the main session's context. What fits best? *Choose one.*
 
@@ -284,13 +284,13 @@ Apply the migrations to a fresh Neon branch, set the secret, deploy, and give me
 <details>
 <summary>Open the answers only after you have answered all fifteen</summary>
 
-**1. C.** One order can hold the same oil twice at the same price. Only a line number tells the two lines apart. (A) works until a customer adds the same quantity again. Then the second line is refused. (B) is a common key, and it is right when each product stands on an order once. Here the database would refuse the line that was added by phone. (D) fails in the same way, because the added line has the same price. *Domain 6, Prompt and Context Engineering (6.3 Structured Output and Defensive Parsing). Read:* [19.2 What are tables, rows and keys?](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/tables-rows-and-keys-from-zero/)
+**1. C.** One order can hold the same oil twice at the same price. Only a line number tells the two lines apart. (A) works until a customer adds the same quantity again. Then the second line is refused. (B) is a common key, and it is right when each product stands on an order once. Here the database would refuse the line that was added by phone. The loader could add the two quantities together, but then Defne would not find both rows of the sheet (constraint 3). (D) fails in the same way, because the added line has the same price. *Domain 8, Tools and MCP (8.2 MCP Server Development and Integration). Read:* [19.2 What are tables, rows and keys?](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/tables-rows-and-keys-from-zero/)
 
-**2. C.** The address is a fact about the customer, and a waiting order must follow it (constraint 2). Nobody needs the old address in Stockroom. (A) gives one customer two rows, and the waiting orders still point to the old one. (B) is a good copy on purpose when the order must show for years where it went. Here a waiting order would go to the old address. (D) stores the fact twice, and an order that leaves before the job runs goes to the old address. *Domain 6, Prompt and Context Engineering (6.3 Structured Output and Defensive Parsing). Read:* [19.5 Where does each fact belong?](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/third-normal-form-in-detail/)
+**2. C.** The address is a fact about the customer, and a waiting order must follow it (constraint 2). Nobody needs the old address in Stockroom. (A) gives one customer two rows, and the waiting orders still point to the old one. (B) is a good copy on purpose when the order must show for years where it went. Here a waiting order would go to the old address. (D) stores the fact twice, and an order that leaves before the job runs goes to the old address. *Domain 8, Tools and MCP (8.2 MCP Server Development and Integration). Read:* [19.5 Where does each fact belong?](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/third-normal-form-in-detail/)
 
-**3. B.** Every order in the sheet has left the warehouse, so every one has been paid (constraint 1). The date is missing by mistake, and Defne can find it (constraint 3). (A) is right when an empty cell means "not paid yet". Here every query for unpaid orders would list customers who have paid. (C) stores a false date, which every query on payments would then have to leave out. (D) invents a date, and the reports would show it like a real one. *Domain 6, Prompt and Context Engineering (6.3 Structured Output and Defensive Parsing). Read:* [19.3 How do you read SQL an agent wrote? "Block 2. A join gives one row for every match"](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/reading-sql/#block-2-a-join-gives-one-row-for-every-match)
+**3. B.** Every order in the sheet has left the warehouse, so every one has been paid (constraint 1). The date is missing by mistake, and Defne can find it (constraint 3). (A) is right when an empty cell means "not paid yet". Here every query for unpaid orders would list customers who have paid. (C) stores a false date, which every query on payments would then have to leave out. (D) invents a date, and the reports would show it like a real one. *Domain 6, Prompt and Context Engineering (6.3 Structured Output and Defensive Parsing). Read:* [19.3 How do you read SQL an agent wrote? "Block 4. NULL means 'no value', and nothing equals it"](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/reading-sql/#block-4-null-means-no-value-and-nothing-equals-it)
 
-**4. D.** The prices have four decimals, so they need a number type that keeps all four exactly. (A) keeps the digits, but it sorts them as text, so 95 comes after 312. (B) is a good way to keep money when every price is a whole number of kuruş. Here 312.4750 lira is 31,247.5 kuruş, and the half is lost. (C) holds most decimal numbers only nearly, so long sums can be a little wrong. *Domain 6, Prompt and Context Engineering (6.3 Structured Output and Defensive Parsing). Read:* [19.3 How do you read SQL an agent wrote? "Block 2. A join gives one row for every match"](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/reading-sql/#block-2-a-join-gives-one-row-for-every-match)
+**4. D.** The prices have four decimals, so they need a number type that keeps all four exactly. (A) keeps the digits, but it sorts them as text, so 95 comes after 312. (B) is a good way to keep money when every price is a whole number of kuruş. Here 312.4750 lira is 31,247.5 kuruş, and the half is lost. (C) holds most decimal numbers only nearly, so long sums can be a little wrong. *Domain 6, Prompt and Context Engineering (6.3 Structured Output and Defensive Parsing). Read:* [PostgreSQL: Documentation: Numeric Types](https://www.postgresql.org/docs/current/datatype-numeric.html)
 
 **5. A.** All orders since 2023 are loaded, and the company sells nothing in April (constraint 1). Zero is the true answer. (B) reports a fault where there is none. The query worked and found nothing. (C) treats a good question as a mistake, and the model may try other months. (D) is the right warning when a month was never loaded. Here it sends the owner to look for data that isn't missing. *Domain 8, Tools and MCP (8.1 Tool Design and Response Shaping). Read:* [17.3 What should a tool say when it fails?](https://agentfactory.panaversity.org/building-ai-workers/connectors-and-mcp/errors-that-say-what-to-do-next/)
 
@@ -298,21 +298,21 @@ Apply the migrations to a fresh Neon branch, set the secret, deploy, and give me
 
 **7. A.** The terms are different for each school and each year, and only the staff know them. Dates can describe any term. (B) can't describe a term that starts or ends in the middle of a month. (C) is a tight input that a model can hardly get wrong. It needs terms that the server knows, and here it doesn't know them. (D) always ends today, but a school's last term ended some time ago. *Domain 8, Tools and MCP (8.1 Tool Design and Response Shaping). Read:* [17.2 How does the model pick the right tool?](https://agentfactory.panaversity.org/building-ai-workers/connectors-and-mcp/a-tool-is-its-description/)
 
-**8. A.** Goods that come back are stored with a minus quantity (constraint 2). Only a line with zero pieces makes no sense. (B) catches a slip such as 50,000 bags, but it refuses every return as well. (C) refuses the returns too, and it lets in lines with zero pieces. (D) is the usual rule for order lines. Here the database would refuse every return. *Domain 6, Prompt and Context Engineering (6.3 Structured Output and Defensive Parsing). Read:* [19.3 How do you read SQL an agent wrote? "Block 2. A join gives one row for every match"](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/reading-sql/#block-2-a-join-gives-one-row-for-every-match)
+**8. A.** Goods that come back are stored with a minus quantity (constraint 2). Only a line with zero pieces makes no sense. (B) catches a slip such as 50,000 bags, but it refuses every return as well. (C) refuses the returns too, and it lets in lines with zero pieces. (D) is the usual rule for order lines. Here the database would refuse every return. *Domain 6, Prompt and Context Engineering (6.3 Structured Output and Defensive Parsing). Read:* [Field guide F1, Postgres from zero](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/field-guide-business-data-and-retrieval/#f1-postgres-from-zero)
 
-**9. A.** With a composite key, every other column must depend on the whole key; the product's name depends on the product alone. (B) misreads the column, (C) gets the dependency wrong, and (D) relies on code to repeat every rename, which is the update anomaly normalization removes. *Domain 6, Prompt and Context Engineering (6.3 Structured Output and Defensive Parsing). Read:* [19.5 Where does each fact belong?](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/third-normal-form-in-detail/)
+**9. A.** The name is a fact about the product, which is only one part of the key. This breaks second normal form, and a new name would have to be changed on every line. (B) loses the price of the day, which is a fact about this order line and not about the product. (C) is right about the name, but a value that repeats is not always a copy of the same fact. (D) can work when reports may be a day late, but until the job has run, two names stand for one product. *Domain 8, Tools and MCP (8.2 MCP Server Development and Integration). Read:* [19.5 Where does each fact belong?, "When is a copy not a copy?"](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/third-normal-form-in-detail/#when-is-a-copy-not-a-copy)
 
-**10. D.** Changes to project instructions reach new threads, not running ones, so a running thread has to be told in its own message box. (A), (B) and (C) describe behaviour projects don't have. *These app details were checked against Anthropic's docs in December 2026, and the app's names may change.* *Domain 3, Claude Code (3.1 Claude Code Operation). Read:* [12.6 Many sessions at once: a coordinator, threads and side chats](https://agentfactory.panaversity.org/building-ai-workers/agentic-coding/many-sessions/)
+**10. D.** The thread is full of old text, and a new job is a good moment for a clean start with a short written handover. (A) helps with one slip, but old file contents stay in the context, and the next rule is lost too. (B) fits a long job that still goes well, but this one doesn't, and a summary can carry the mistakes along. (C) fits a hard problem, but here the thread has too much old text, not too little thinking. *Domain 3, Claude Code (3.1 Claude Code Operation). Read:* [12.5 Context, sessions and choosing the effort, "What can I do about it?"](https://agentfactory.panaversity.org/building-ai-workers/agentic-coding/context-sessions-effort/#what-can-i-do-about-it)
 
-**11. B.** Fixed, parameterized queries mean the model never writes SQL, so it can't read another company's rows or run something expensive. (A) and (C) still let it read anything, and (D) asks users to review SQL they can't judge. *Domain 7, Security and Safety (7.2 Deterministic Guardrails and Least Privilege). Read:* [19.3 How do you read SQL an agent wrote?](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/reading-sql/)
+**11. B.** The model picks a question and fills in parameters, and people have reviewed each query. (A) keeps the data unchanged, but the model can still read any table and start a very slow query. (C) stops most writes, but a `SELECT` can also read what this person must not see. (D) is fine for a developer who reads SQL, but a manager can't judge it and would click yes. *Domain 7, Security and Safety (7.2 Deterministic Guardrails and Least Privilege). Read:* [19.3 How do you read SQL an agent wrote?](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/reading-sql/)
 
-**12. A.** String-built SQL breaks on quotes and opens the door to SQL injection; parameters keep data separate from the query. (B) and (C) misdiagnose, and (D) damages the data to hide the bug. *Domain 7, Security and Safety (7.1 Prompt Injection and Jailbreak Defense). Read:* [19.3 How do you read SQL an agent wrote?](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/reading-sql/)
+**12. A.** With a parameter, the name never becomes part of the SQL, so no name can break the query or change it. (B) repairs this name, but one place where somebody forgets it opens the way for SQL injection. (C) closes that way, but the shop's real customer can no longer be found. (D) limits the harm of an injection and is worth having, but this query would still fail. *Domain 7, Security and Safety (7.1 Prompt Injection and Jailbreak Defense). Read:* [19.3 How do you read SQL an agent wrote?](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/reading-sql/)
 
 **13. C.** Numbered migrations, applied once and in order, keep every database the same. (A) destroys data, (B) lets environments drift, and (D) repairs drift after it happens instead of recording each change once, in order. *Domain 2, Applications and Integration (2.3 Configuration and SDLC Integration). Read:* [19.6 How do you change tables that are in use?](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/changing-the-tables-safely/)
 
-**14. B.** Production secrets go into Worker secrets, with a git-ignored `.dev.vars` for local work. (A) still uploads the value as a plain-text variable visible in the dashboard, (C) is wrong because `.dev.vars` is read only in local development and never deployed, and (D) stores it as ordinary data that anyone with the binding or dashboard access can read. *Domain 7, Security and Safety (7.3 API Key and Credential Handling). Read:* [Field guide F6, Deploying to Cloudflare Workers](https://agentfactory.panaversity.org/building-ai-workers/connectors-and-mcp/field-guide-connectors/#f6-deploying-to-cloudflare-workers)
+**14. B.** The script reads the file by itself, so the password is in no chat and in no commit. (A) would work once, but the password then stays in the conversation and has gone to the model's provider. (C) is the right place for settings that are not secret, but this file is committed. (D) is right for the deployed Worker, but Cloudflare doesn't show a secret's value again, so a script on the computer can't fetch it. *Domain 7, Security and Safety (7.3 API Key and Credential Handling). Read:* [Field guide F0, The repository you start with, and the secrets on your computer](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/field-guide-business-data-and-retrieval/#f0-the-repository-you-start-with-and-the-secrets-on-your-computer)
 
-**15. D.** A subagent works in its own context with limited tools and hands back only the result. (A) loads rules but doesn't review, and (B) and (C) run the review in the main session, so reading every file still fills its context. *Domain 3, Claude Code (3.2 Claude Code Customization and Extension). Read:* [16.2 Choosing the right piece](https://agentfactory.panaversity.org/building-ai-workers/skills-and-plugins/choosing-the-right-piece/)
+**15. D.** A subagent works in its own context with limited tools, and hands back only the result. (A) gives the agent the rules while it writes, but nobody then checks the finished file. (B) does the review, but in the main session, which fills up with every file that it reads. (C) loads the rules only when they are needed, but the reading still happens in the main session. *Domain 3, Claude Code (3.2 Claude Code Customization and Extension). Read:* [16.2 Choosing the right piece](https://agentfactory.panaversity.org/building-ai-workers/skills-and-plugins/choosing-the-right-piece/)
 
 </details>
 

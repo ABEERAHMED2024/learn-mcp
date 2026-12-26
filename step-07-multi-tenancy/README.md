@@ -246,33 +246,33 @@ Deploy, then give me prompts to try in Claude and ChatGPT as two users in differ
 
 #### Single questions
 
-**9.** A user belongs to two companies. A teammate proposes a `switch_company` tool that takes an `orgId`. What does the bootcamp do instead, and why? *Choose one.*
+**9.** Rana works for two companies. In the middle of a chat with the first one, she asks Claude: "Now show me the orders of my other company." How should the server make this possible? *Choose one.*
 
-- **A.** Add the tool, but check that the `orgId` passed is one of the user's companies before switching
-- **B.** Add the tool, and store the chosen company in a module-level variable for that user
-- **C.** The company comes from the token chosen at connect time, so the user reconnects to switch
-- **D.** Pick the company with the most recent activity automatically, so the user never needs to switch
+- **A.** With a tool that switches the company, if she is a member of it
+- **B.** With an optional company ID in each tool, checked against her companies
+- **C.** With a new sign-in, where she picks the other company
+- **D.** With the company she used last, kept by the server
 
-**10.** A queue consumer processes an import message hours after a user started it. The message carries the company, user and request ID. What should the consumer do before writing rows? *Choose one.*
+**10.** Imports run in the background, sometimes hours after a user has started them. Each message carries the company, the user and the request ID. What should the consumer do right before it writes the rows? *Choose one.*
 
-- **A.** Write the rows immediately, because the message proves the user was allowed when it was sent
-- **B.** Re-check the user's current membership and role, and stop with a reason if it changed
-- **C.** Check that the message's request ID is in the audit log and names this user, then write the rows
-- **D.** Use an admin connection that skips row-level security, because background work has no user
+- **A.** Write them, since the user had the right at the start
+- **B.** Look up the user's present role, and stop if the right is gone
+- **C.** Find the request ID in the audit log, and check that the user matches
+- **D.** Check that the user's access token has not run out, and stop if it has
 
-**11.** A team runs the same migrations on the shared database and on each dedicated database by hand, one at a time. One enterprise database is now two migrations behind. What should change? *Choose one.*
+**11.** A team runs each migration by hand, first on the shared database and then on the database of each large customer. Now one of these is two migrations behind, and a tool fails there. What should the team change? *Choose one.*
 
-- **A.** Add a check on each request that compares schema versions and logs any drift it finds
-- **B.** Run migrations from CI on the shared database, and on others on request
-- **C.** Move the enterprise company back to the shared tables to avoid drift
-- **D.** A script that applies every pending migration to all tenant databases in one run
+- **A.** Compare the versions at each request, and write a warning to the log
+- **B.** Run migrations on the shared database in CI, and on the others by request
+- **C.** Let the server run the missing migrations when a customer's first call comes
+- **D.** Have one script run all missing migrations on every customer's database
 
-**12.** A cross-tenant test suite passes every time. A reviewer asks how the team knows it would catch a leak. What is the best answer? *Choose one.*
+**12.** A set of tests acts as company A and tries to read company B's data through each tool. It has passed on every run since the first day. A customer asks how the team knows that the tests would notice a leak. What is the best proof? *Choose one.*
 
-- **A.** It runs in CI on every push, so any leak would show up as a failing build the same day
-- **B.** It covers every tool, so if a tool leaked data, one of the tests would read the leaked row
-- **C.** We planted a bug, a tool with its `WHERE` removed, and the suite failed on it
-- **D.** Two senior developers reviewed the tests and agreed that they look complete and correct
+- **A.** They run on every push, and a change can't be merged when one fails
+- **B.** They cover every tool, every resource and every kind of key
+- **C.** They failed when the team took the company filter out on purpose
+- **D.** They were read by two senior developers from another team
 
 **13.** A team wants Claude Code to route every query through the tenant helper, and wants that rule to hold even when a prompt or a tired reviewer misses it. Where should the rule live? *Choose one.*
 
@@ -281,16 +281,16 @@ Deploy, then give me prompts to try in Claude and ChatGPT as two users in differ
 - **C.** In `CLAUDE.md`, and in a hook that reminds the agent of it after each file edit
 - **D.** In `CLAUDE.md`, and in a reviewer subagent the developer runs before merging
 
-**14.** A company cancels its subscription and asks Stockroom to close its account. What does closing a company involve? *Choose one.*
+**14.** A company ends its contract and asks Stockroom to delete everything. Its orders are in the shared tables, and some settings and answers are in Workers KV. What should Stockroom do? *Choose one.*
 
-- **A.** Stop its sign-ins, delete its data in every store it used, then record that in the audit log
-- **B.** Delete its organization row in the D1 auth database, which removes the company and its data together
-- **C.** Turn off the Worker for an hour while the company's rows are deleted from the shared Neon tables
-- **D.** Keep all of its data indefinitely in case it returns, and remove only the members from the organization
+- **A.** Stop its sign-ins, then delete its data in each store, and record that it was done
+- **B.** Delete the company in the sign-in database, so that nobody can reach the rest
+- **C.** Delete its rows in Neon, and leave the entries in KV until they run out
+- **D.** Stop its sign-ins, and keep its rows behind row-level security for two years
 
 **15.** An admin removes a member from company A at 10:00. The member's token is still valid until 10:45. What should happen when they call a tool at 10:01? *Choose one.*
 
-- **A.** The tenant module checks membership in the database on each request, finds none and so refuses the call
+- **A.** The server looks up the membership, finds none, and refuses the call
 - **B.** The call succeeds, because the token is valid until 10:45 and was issued while they were a member
 - **C.** The call succeeds, but the server marks the token so it will be refused once the client refreshes it
 - **D.** The client is told to drop the connector, and the server trusts it to stop sending the old token
@@ -302,7 +302,7 @@ Deploy, then give me prompts to try in Claude and ChatGPT as two users in differ
 
 **1. C.** Medina can't take a new version before its inspectors have tried it (constraint 1), and the shared deployment changes most weeks. Only a deployment of its own can wait. (A) changes only the address. The code behind it is the same, and so are the tables, which the contract forbids. (B) keeps the tables apart, but inside a database that other customers use, and the contract forbids that. The code would still change most weeks too. (D) is the usual way to serve a large customer that wants its data in a separate database. But Medina would still get every new version on the day it goes online. *Domain 1, Agents and Workflows (1.1 Architecture and Runtime Selection). Read:* [18.9 How does one connector serve many companies?](https://agentfactory.panaversity.org/building-ai-workers/securing-connectors/what-a-tenant-is/)
 
-**2. B.** A block must count from the moment it is saved (constraint 2). Only the database gives the present list, and the order is written in the same transaction. (A) is this step's way for company settings, and it saves many reads. But a change in KV can take up to a minute to reach other places, and an order could pass in that minute. (C) leaves up to a minute, or more, in which a blocked medicine can still be ordered. (D) keeps the old list for as long as that copy of the Worker runs. *Domain 8, Tools and MCP (8.2 MCP Server Development and Integration). Read:* [19.11 How does each company keep its own rules and data?](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/each-companys-own-rules-and-data/)
+**2. B.** A block must count from the moment it is saved (constraint 2). Only the database gives the present list. The transaction also locks the row of the medicine, so no block can be saved between the check and the order. (A) is this step's way for company settings, and it saves many reads. But a change in KV can take up to a minute to reach other places, and an order could pass in that minute. (C) leaves up to a minute, or more, in which a blocked medicine can still be ordered. (D) keeps the old list for as long as that copy of the Worker runs. *Domain 8, Tools and MCP (8.2 MCP Server Development and Integration). Read:* [19.11 How does each company keep its own rules and data?](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/each-companys-own-rules-and-data/)
 
 **3. D.** The provider holds the staff of both companies, so it can prove who a person is, but not where they work. An admin's invitation says that, for one company. (A) is the same for all of them, so it can't tell the two companies apart. (B) is the best way when all the provider's accounts belong to one company. Here it would let the cosmetics staff into the wholesaler (constraint 3). (C) makes every person a member of both companies, which constraint 3 forbids. *Domain 7, Security and Safety (7.2 Deterministic Guardrails and Least Privilege). Read:* [18.14 How does a company come in, change and leave?](https://agentfactory.panaversity.org/building-ai-workers/securing-connectors/a-companys-life/)
 
@@ -316,17 +316,17 @@ Deploy, then give me prompts to try in Claude and ChatGPT as two users in differ
 
 **8. B.** The date is a fact about the exchange, not about a grower (constraint 3). A fact that is kept once can't differ between two growers. (A) makes 60 copies of one fact. When it changes, one copy is easily missed. (C) lets the model choose the day, so two reports may use different ones. (D) is right for what each company decides for itself, such as its currency. Here an admin could set a day that the exchange never chose. *Domain 2, Applications and Integration (2.3 Configuration and SDLC Integration). Read:* [19.5 Where does each fact belong?](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/third-normal-form-in-detail/)
 
-**9. C.** No tool takes a company ID; the company is chosen when the user connects and lives in the verified token. (A) still puts the company in tool input, (B) keeps state in memory, and (D) guesses. *Domain 7, Security and Safety (7.2 Deterministic Guardrails and Least Privilege). Read:* [18.10 Which company is this request for?](https://agentfactory.panaversity.org/building-ai-workers/securing-connectors/where-the-tenant-comes-from/)
+**9. C.** The company then comes from the verified token, and one chat never mixes two companies without her choice. (A) checks her membership, but the model makes the call, so a line hidden in a record could switch the company too. (B) lets the model name the company in every call, and one tool that forgets the check opens every company. (D) is handy for a list of recent files, but here a guess decides whose data she sees. *Domain 7, Security and Safety (7.2 Deterministic Guardrails and Least Privilege). Read:* [18.10 Which company is this request for?](https://agentfactory.panaversity.org/building-ai-workers/securing-connectors/where-the-tenant-comes-from/)
 
-**10. B.** Rights can change after work starts, so the handler re-checks before each consequential action. (A) trusts a stale snapshot, (C) checks that the request happened, not that the user still has the right, and (D) removes the database guard. *Domain 7, Security and Safety (7.2 Deterministic Guardrails and Least Privilege). Read:* [18.14 How does a company come in, change and leave?](https://agentfactory.panaversity.org/building-ai-workers/securing-connectors/a-companys-life/)
+**10. B.** The user may have left or lost the role since then, so the database must be asked again. (A) is fine for work that is done within the request, but here hours have passed. (C) proves that the message is real, but not that the user still has the right. (D) checks the wrong thing: a token lasts only minutes, so honest imports would stop too. *Domain 7, Security and Safety (7.2 Deterministic Guardrails and Least Privilege). Read:* [18.14 How does a company come in, change and leave?](https://agentfactory.panaversity.org/building-ai-workers/securing-connectors/a-companys-life/)
 
-**11. D.** Migrations must reach every tenant database, by script, so tools never depend on a tier. (A) detects drift without fixing it, (B) automates only the shared database and leaves dedicated ones to memory, and (C) drops the enterprise tier instead of fixing the process. *Domain 2, Applications and Integration (2.3 Configuration and SDLC Integration). Read:* [19.6 How do you change tables that are in use?](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/changing-the-tables-safely/)
+**11. D.** One run then brings every database to the same version, and nobody has to remember a list. (A) shows the problem sooner, but the database is still behind. (B) is how a customer with a deployment of its own may want it, but here all share one server, whose tools need the same tables. (C) needs a server role that may change tables, and the connector role must not have that right. *Domain 2, Applications and Integration (2.3 Configuration and SDLC Integration). Read:* [19.6 How do you change tables that are in use?](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/changing-the-tables-safely/)
 
-**12. C.** A test that has never failed proves little; a planted bug shows it can. (A) and (B) assume the tests detect leaks, and (D) is opinion, not evidence. *Domain 4, Eval, Testing, and Debugging (4.1 Evaluation Design). Read:* [19.12 How do you prove the data stays apart?](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/proving-the-data-stays-apart/)
+**12. C.** Only a planted mistake shows that the tests can fail for the right reason. (A) makes sure that the tests run, but not that they can see a leak. (B) shows where the tests look, but a test can call a tool and still check the wrong thing. (D) can find gaps in the tests, but it is an opinion, and the customer asked for proof. *Domain 4, Eval, Testing, and Debugging (4.1 Evaluation Design). Read:* [19.12 How do you prove the data stays apart?](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/proving-the-data-stays-apart/)
 
 **13. B.** Tell the agent where it reads, and enforce what must always hold in a check that blocks. (A) is a reminder only, (C) adds another reminder that blocks nothing, and (D) depends on someone remembering to run the reviewer. *Domain 3, Claude Code (3.1 Claude Code Operation). Read:* [15.10 Architecture is the control](https://agentfactory.panaversity.org/building-ai-workers/code-review/architecture-is-the-control/)
 
-**14. A.** A company's data lives in several places (Neon, KV keys under its prefix, Durable Objects, maybe its own database), and closing must reach all of them. (B) leaves every business row and cached key behind, (C) takes every company offline to close one, and (D) ignores the client's request and keeps personal data with no reason. *Domain 7, Security and Safety (7.2 Deterministic Guardrails and Least Privilege). Read:* [18.14 How does a company come in, change and leave?](https://agentfactory.panaversity.org/building-ai-workers/securing-connectors/a-companys-life/)
+**14. A.** The company's data lies in several stores, and a deletion has to reach all of them. Sign-ins stop first, so that nothing new is written. (B) closes the door, but every order and every saved answer is still there. (C) removes the largest part, but settings in KV may have no end date. (D) is right when a contract or a law asks Stockroom to keep the records, but this customer asked for deletion. *Domain 7, Security and Safety (7.2 Deterministic Guardrails and Least Privilege). Read:* [19.11 How does each company keep its own rules and data?, "Where do a company's own rules live?"](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/each-companys-own-rules-and-data/#where-do-a-companys-own-rules-live)
 
 **15. A.** Membership and role are re-checked against the database on every request, so a removal takes effect on the next call. (B) trusts a token for 45 minutes after the right behind it is gone, (C) still serves the removed member until a refresh, and (D) leaves the decision to a client the server doesn't control. *Domain 7, Security and Safety (7.2 Deterministic Guardrails and Least Privilege). Read:* [18.10 Which company is this request for?](https://agentfactory.panaversity.org/building-ai-workers/securing-connectors/where-the-tenant-comes-from/)
 

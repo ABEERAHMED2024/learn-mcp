@@ -225,33 +225,33 @@ What should you do about prompt 12? *Choose one.*
 
 #### Single questions
 
-**9.** A learner tells a thread: "Remember that my Neon project is in the Singapore region and staging uses the branch `step-18-staging`." A week later, a new cloud thread needs those facts. Where does it find them? *Choose one.*
+**9.** A learner works in cloud threads on a fork. Each new thread should know from its start that the learner's Neon project is in Singapore. The fork's `CLAUDE.md` comes from the bootcamp and must stay unchanged. Where should this fact go? *Choose one.*
 
-- **A.** In project memory, whose `MEMORY.md` index each new cloud thread reads at the start
-- **B.** In the old thread's own notes, which stay with that thread and aren't shared
-- **C.** In the repo's `CLAUDE.md`, which the thread edited and then committed on its own
-- **D.** In the old thread's transcript, which every new thread reads in full when it starts
+- **A.** In the project's memory, by asking Claude to remember it
+- **B.** In the first message of each thread, typed by the learner
+- **C.** In `NOTES.md`, in the folder of the step
+- **D.** In `.dev.vars`, beside the connection string
 
-**10.** A teammate stores the Stripe secret key as a plain text binding in `cloudflare.config.ts`, separate for staging and production. What should change? *Choose one.*
+**10.** A teammate wrote the Stripe secret key as plain text in `cloudflare.config.ts`, with one value for staging and one for production. The file is committed. Both keys are being replaced. Where should the new ones go? *Choose one.*
 
-- **A.** Nothing, because the file has separate sections for each environment
-- **B.** Store it as a Worker secret per environment, not in a committed file
-- **C.** Store it in the source code, behind an `if` statement for each environment
-- **D.** Store it in KV, so it can be changed without redeploying the server
+- **A.** In the CI settings, from which each build copies them into the code
+- **B.** In a Worker secret, set once for staging and once for production
+- **C.** In Workers KV, with one namespace for each environment
+- **D.** In `.dev.vars`, with one file for each environment
 
-**11.** After each release, the team watches the error rate and tool-call durations for an hour. What is this for? *Choose one.*
+**11.** After a release, calls of `get_sales_trend` drop from 200 a day to 20. Users ask as many questions about sales as before, but `list_orders` is now called for most of them. No call fails, and none is slower. What should the team check first? *Choose one.*
 
-- **A.** To tune the autoscaling limits for the new release
-- **B.** To set the alert thresholds for the next release
-- **C.** To find the slowest tool so it can be optimised in the next sprint
-- **D.** To decide early whether to roll back the release
+- **A.** The database plan of the query behind `get_sales_trend`
+- **B.** The sign-in log, for users who could not connect again
+- **C.** The error log of `get_sales_trend`, at a higher level of detail
+- **D.** The tool descriptions that changed, with the eval prompts
 
-**12.** A staging deploy runs the eval set through the Claude API's MCP connector. The API key used is the team lead's personal admin key. What should the team use instead? *Choose one.*
+**12.** CI runs the eval set against staging through the Claude API. It uses the team lead's own API key, which belongs to the same workspace as the key of a live product. What should CI use? *Choose one.*
 
-- **A.** The lead's key, stored as an encrypted CI secret and rotated each month
-- **B.** A shared team admin key, kept in the company's password manager vault
-- **C.** A key in a git-ignored `.env` file, which the CI job reads at build time
-- **D.** A key scoped to the eval workspace, stored as a CI secret and rotated
+- **A.** The lead's key, kept as a CI secret and changed each month
+- **B.** One key for the whole team, kept in its password manager
+- **C.** A key in a git-ignored `.env` file on the build machine
+- **D.** A key from a workspace for evals, kept as a CI secret
 
 **13.** A team's release checklist for deploying and testing the server should be used the same way by every developer in Claude Code, and updated through review. Where should it live? *Choose one.*
 
@@ -262,17 +262,17 @@ What should you do about prompt 12? *Choose one.*
 
 **14.** Staging and production share one KV namespace and one Neon branch. A staging test overwrote production settings. What should change? *Choose one.*
 
-- **A.** `cf` modes, each with its own bindings and secrets, pointing at its own Neon branch
-- **B.** Prefix every staging key with `staging:`, so both environments can keep sharing the same namespace
-- **C.** Run the staging tests only at night, when production has few users and little of its data changes
-- **D.** Deploy staging to a second Cloudflare account, and copy production's resource IDs into it
+- **A.** Modes in the `cf` config, each with its own bindings and secrets
+- **B.** A prefix `staging:` on each key that the staging Worker writes
+- **C.** A fixed hour at night, when only the staging tests may run
+- **D.** A second Worker name for staging, with the same resource IDs
 
-**15.** Right after a production deploy, what quick check shows the server really works? *Choose one.*
+**15.** A production deploy has just ended. Within a minute, the team wants to know whether the new version really serves its users. What should it do? *Choose one.*
 
-- **A.** Opening the Worker's URL in a browser and checking that the page doesn't return a 500 error
-- **B.** A smoke test on production's `/mcp`: list tools, then make one read call as a test user
-- **C.** Checking that `cf deploy` printed a success message and a new version ID at the end
-- **D.** Waiting for a user to report a problem, as real use is the best test of production
+- **A.** Open the Worker's address in a browser, and look for an error page
+- **B.** List the tools at production's `/mcp`, and make one read call as a test user
+- **C.** Compare the version ID that is live with the one that CI has built
+- **D.** Run the full eval set against production, and compare the pass rate
 
 ### Answers
 
@@ -281,7 +281,7 @@ What should you do about prompt 12? *Choose one.*
 
 **1. B.** The approved build already exists and is ready to deploy. The new commit isn't in it and can go out next week. (A) would be right if the deploy always took the newest commit. Here the approved build is still there, and customers expect the new rule today. (C) has the tests but not the approval, which Sana gave for another commit. (D) deploys a commit that nobody approved. Small changes need an approval too. *Domain 2, Applications and Integration (2.3 Configuration and SDLC Integration). Read:* [15.8 Human approval, scaled by risk](https://agentfactory.panaversity.org/building-ai-workers/code-review/approval-scaled-by-risk/)
 
-**2. A.** It stops the wrong discounts at once, and last week's version still finds its data in the old column. The new look can wait for the next release. (B) is the next step. Until the fix is approved and live, customers keep getting wrong discounts. (C) would lose the orders that came in since then, and the wrong rule would still run. (D) is the usual first step, because it leaves the rest of a release in place. This rule has no flag, so nothing can turn it off. *Domain 2, Applications and Integration (2.3 Configuration and SDLC Integration). Read:* [15.9 After the merge](https://agentfactory.panaversity.org/building-ai-workers/code-review/after-the-merge/)
+**2. A.** No new order gets a wrong discount from then on, and last week's version still finds its data in the old column. The orders of the last hour are corrected afterwards. The new look can wait for the next release. (B) is the next step. Until the fix is approved and live, customers keep getting wrong discounts. (C) would lose the orders that came in since then, and the wrong rule would still run. (D) is the usual first step, because it leaves the rest of a release in place. This rule has no flag, so nothing can turn it off. *Domain 2, Applications and Integration (2.3 Configuration and SDLC Integration). Read:* [15.9 After the merge](https://agentfactory.panaversity.org/building-ai-workers/code-review/after-the-merge/)
 
 **3. C.** The tool was removed on purpose, and Claude's answer is now the right one. The expected result is out of date, so the eval set has to change. (A) makes Claude call a tool that can't make the file. (B) would be right if the tool had gone missing by mistake. A failed test usually means that the code is wrong, but not here. (D) breaks the rule for a release (constraint 2), and the prompt would fail again every week. *Domain 4, Eval, Testing, and Debugging (4.1 Evaluation Design). Read:* [17.6 How do you trust a connector an agent wrote?](https://agentfactory.panaversity.org/building-ai-workers/connectors-and-mcp/specify-generate-verify/)
 
@@ -295,19 +295,19 @@ What should you do about prompt 12? *Choose one.*
 
 **8. C.** The new code also runs on Dhaka's old tables (constraint 3), so the two customers don't have to wait for the repair. (A) changes a file that has already run on one database. A migration that has run is never edited: a new one is added. (B) leaves two customers without orders for another day, though the release works on both databases. (D) is right when new code needs the new tables. Here it only keeps two customers waiting. *Domain 2, Applications and Integration (2.4 Integration Resilience). Read:* [19.6 How do you change tables that are in use?](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/changing-the-tables-safely/)
 
-**9. A.** Asking Claude to remember saves a note to project memory, and each new cloud thread reads its `MEMORY.md` index at the start. (B) ignores project memory, (C) is the repo's rules file, which Claude should not commit to, and (D) would waste context. *These app details were checked against Anthropic's docs in December 2026, and the app's names may change.* *Domain 3, Claude Code (3.2 Claude Code Customization and Extension). Read:* [12.6 Many sessions at once: a coordinator, threads and side chats](https://agentfactory.panaversity.org/building-ai-workers/agentic-coding/many-sessions/)
+**9. A.** Every cloud thread reads the index of the project's memory when it starts, and nothing in the repository changes. (B) is right for a fact that only one thread needs. Here the learner would have to type it each time, and could forget it. (C) is the place for the learner's own write-up. A new thread reads it only when somebody asks it to. (D) is for secret values on one computer. Git ignores that file, so it never reaches a cloud thread. *These app details were checked against Anthropic's docs in December 2026, and the app's names may change.* *Domain 3, Claude Code (3.2 Claude Code Customization and Extension). Read:* [Let Claude coordinate ongoing work with Projects, "Give a project standing context"](https://code.claude.com/docs/en/claude-projects#give-a-project-standing-context)
 
-**10. B.** Secrets go in Worker secrets per environment. (A) and (C) commit it, and (D) puts a secret in a data store readable by the code paths that read KV. *Domain 7, Security and Safety (7.3 API Key and Credential Handling). Read:* [17.8 How do you put a connector online safely?](https://agentfactory.panaversity.org/building-ai-workers/connectors-and-mcp/securing-a-remote-server/)
+**10. B.** A Worker secret is kept outside the repository, and each environment has its own value. (A) is right for a key that only CI uses. Here the key would end up inside the built code, where anybody who can read the build can read it. (C) suits settings that change often and may be seen. KV is a data store, not a place for secrets. (D) is right for local values on the developer's computer. A deployed Worker doesn't read that file. *Domain 7, Security and Safety (7.3 API Key and Credential Handling). Read:* [17.8 How do you put a connector online safely?, "Where do the secrets live?"](https://agentfactory.panaversity.org/building-ai-workers/connectors-and-mcp/securing-a-remote-server/#where-do-the-secrets-live)
 
-**11. D.** Watching production right after a release is how you decide quickly to roll back. (A) tunes scaling that Workers handle for you, and (B) and (C) plan later work instead of acting on this release. *Domain 4, Eval, Testing, and Debugging (4.2 Failure-Mode Diagnosis). Read:* [17.10 How do you see what a connector did?](https://agentfactory.panaversity.org/building-ai-workers/connectors-and-mcp/watching-a-connector/)
+**11. D.** The model now picks another tool for the same questions, and it picks by the descriptions. The eval prompts show which change caused it. (A) is right when calls have become slow. These take as long as before. (B) is right when the calls of every tool drop together. Here the users are connected and ask as before. (C) is right when calls fail. The calls that are missing were never made, so no log line exists for them. *Domain 4, Eval, Testing, and Debugging (4.2 Failure-Mode Diagnosis). Read:* [17.2 How does the model pick the right tool?, "How does a model choose a tool?"](https://agentfactory.panaversity.org/building-ai-workers/connectors-and-mcp/a-tool-is-its-description/#how-does-a-model-choose-a-tool)
 
-**12. D.** Use a key with the least scope, kept as a CI secret and rotated. (A) still uses a personal admin key, (B) shares an admin key and keeps it outside CI, and (C) can't reach CI, since the file is never committed, and leaves the key on laptops. *Domain 7, Security and Safety (7.3 API Key and Credential Handling). Read:* [17.8 How do you put a connector online safely?](https://agentfactory.panaversity.org/building-ai-workers/connectors-and-mcp/securing-a-remote-server/)
+**12. D.** The key then serves only the evals. If it leaks, it can be switched off without stopping the product or the lead. (A) stores the key safely, but a leak still opens the live product's workspace, and the evals stop when the lead leaves. (B) is a safe place for keys that people type. Nobody could tell who used a shared key, and CI can't read it there. (C) is right for local work. A CI machine starts from a fresh clone, so the ignored file isn't there. *Domain 7, Security and Safety (7.3 API Key and Credential Handling). Read:* [17.8 How do you put a connector online safely?](https://agentfactory.panaversity.org/building-ai-workers/connectors-and-mcp/securing-a-remote-server/)
 
-**13. A.** A project skill travels with the repo and changes through review. (B) drifts between laptops, (C) changes without review and sits outside the repo, and (D) shows the list at every session start instead of when a release is under way. *Domain 3, Claude Code (3.2 Claude Code Customization and Extension). Read:* [16.5 What a plugin bundles](https://agentfactory.panaversity.org/building-ai-workers/skills-and-plugins/what-a-plugin-bundles/)
+**13. A.** A project skill travels with the repository, loads when a release is under way, and changes through review. (B) is right for a personal way of working. The copies would soon differ from one computer to the next. (C) is right for text that people read. Anybody can edit the page without a review. (D) is right for something that must happen in every session. Here the list would fill the context in sessions that release nothing. *Domain 3, Claude Code (3.2 Claude Code Customization and Extension). Read:* [16.5 What a plugin bundles](https://agentfactory.panaversity.org/building-ai-workers/skills-and-plugins/what-a-plugin-bundles/)
 
-**14. A.** Each environment needs its own resources, so a mistake in one can't reach the other. (B) relies on every line of code getting the prefix right, (C) lowers the odds without removing the risk, and (D) copies production's IDs, so staging still writes to production. *Domain 2, Applications and Integration (2.3 Configuration and SDLC Integration). Read:* [Field guide F6, Deploying to Cloudflare Workers](https://agentfactory.panaversity.org/building-ai-workers/connectors-and-mcp/field-guide-connectors/#f6-deploying-to-cloudflare-workers)
+**14. A.** With its own KV namespace, Neon branch and secrets, staging has no way to reach production's data. (B) keeps the KV keys apart as long as no line of code forgets the prefix. The rows in the Neon branch stay shared. (C) means fewer users see a mistake, but a test can still overwrite a setting. (D) gives staging an address of its own. The IDs still point at production's data. *Domain 2, Applications and Integration (2.3 Configuration and SDLC Integration). Read:* [Field guide F6, Deploying to Cloudflare Workers](https://agentfactory.panaversity.org/building-ai-workers/connectors-and-mcp/field-guide-connectors/#f6-deploying-to-cloudflare-workers)
 
-**15. B.** A smoke test exercises the real path, sign-in and tools included, in seconds. (A) tests a page, not MCP, (C) proves the upload worked, not the server, and (D) lets users find the bugs. *Domain 4, Eval, Testing, and Debugging (4.2 Failure-Mode Diagnosis). Read:* [17.10 How do you see what a connector did?](https://agentfactory.panaversity.org/building-ai-workers/connectors-and-mcp/watching-a-connector/)
+**15. B.** One read call goes through the sign-in, the tool and the database, and it takes seconds. (A) shows that the Worker answers. It doesn't use MCP, the sign-in or the data. (C) is right for the question which build is live. The right build can still have a missing secret. (D) shows whether the model still picks the right tools. It takes much longer, and it belongs before the deploy, on staging. *Domain 4, Eval, Testing, and Debugging (4.2 Failure-Mode Diagnosis). Read:* [17.10 How do you see what a connector did?](https://agentfactory.panaversity.org/building-ai-workers/connectors-and-mcp/watching-a-connector/)
 
 </details>
 

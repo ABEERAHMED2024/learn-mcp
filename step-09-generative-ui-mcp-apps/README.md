@@ -221,12 +221,12 @@ Deploy, then give me a test checklist for Claude (web and Desktop) and ChatGPT c
 
 #### Single questions
 
-**9.** A `show_orders` tool is meant to display an orders table widget. In Claude, the tool returns data, but no widget appears. The `ui://orders-table` resource exists. What is the most likely missing piece? *Choose one.*
+**9.** The team adds an orders table widget to an existing `show_orders` tool. They deploy, remove the connector in Claude and add it again. The tool returns its data, but no widget appears. The `ui://orders-table` resource can be read. What should they check first? *Choose one.*
 
-- **A.** The tool's metadata doesn't name the `ui://` resource, so the host has no screen to show
-- **B.** The host caches each connector's tool list, so the widget appears only after the connector is re-added
-- **C.** The tool returns no `structuredContent`, and hosts render a widget only when that field is present
-- **D.** The server didn't send a list-changed notification after the widget had first been rendered
+- **A.** Whether the tool's metadata names the `ui://` resource
+- **B.** Whether the app still keeps the connector's old tool list
+- **C.** Whether the tool's result also has `structuredContent`
+- **D.** Whether the page may load files from the image server
 
 **10.** A team wants a CI job where Claude Code fixes lint errors in the widgets and the pipeline reads what it changed. Nobody watches the job. How should they run Claude Code? *Choose one.*
 
@@ -242,12 +242,12 @@ Deploy, then give me a test checklist for Claude (web and Desktop) and ChatGPT c
 - **C.** Ask the model to clean each name before the widget receives the result of the tool call
 - **D.** Render untrusted text as text, for example with React's normal rendering, never as HTML
 
-**12.** A learner starts a thread for step 9 in a folder on their laptop, then closes the lid and goes to class. What happens to that thread? *Choose one.*
+**12.** A learner has a two-hour class and will close the laptop. Claude should finish the widget's tests in that time. All the work is already pushed to the learner's fork on GitHub. How should they start the job? *Choose one.*
 
-- **A.** It moves itself to the cloud and finishes the widget work there in the meantime
-- **B.** It keeps running, because a project runs all its threads on Anthropic's servers
-- **C.** It pauses while the computer sleeps, and carries on once the laptop is awake
-- **D.** It ends with an error, and the unsaved work in the folder is lost
+- **A.** In a thread on the laptop, and follow it from the phone
+- **B.** In a thread on the laptop, with Accept edits turned on
+- **C.** In a cloud thread on the fork, and review its branch later
+- **D.** In a thread on the laptop, after the class has ended
 
 **13.** A user asks "show me last month's orders", and the model calls the sales chart tool instead of the orders table tool. Both widgets render correctly when called directly. Which fix is most direct? *Choose one.*
 
@@ -256,19 +256,19 @@ Deploy, then give me a test checklist for Claude (web and Desktop) and ChatGPT c
 - **C.** Add a server instruction that sends order questions to the table tool and sales questions to the chart
 - **D.** Set `tool_choice` so that the table tool is preferred when a question mentions orders
 
-**14.** A team asks how to test a widget before trying it in Claude and ChatGPT. Which approach fits the book's advice? *Choose one.*
+**14.** The orders widget has four states: loading, empty, error and full. The team wants to check all four on every pull request, before anyone opens Claude or ChatGPT. What should they set up? *Choose one.*
 
-- **A.** Type-check the widget bundle and run its linter, then try it once in Claude
-- **B.** Deploy to a preview Worker and click through it in Claude with a colleague
-- **C.** Test the page in a test host with sample results, and check each of its states
-- **D.** Take a screenshot of the widget in one client and compare it with the designer's mock-up
+- **A.** A type check and a linter for the widget's code
+- **B.** A preview Worker, and a list of clicks to try in Claude
+- **C.** A test host that opens the page with sample results
+- **D.** A screenshot from Claude, compared with the design
 
-**15.** A delete button in the orders widget calls `delete_order`. The tool is marked as app-only, so the model never sees it. Is that enough protection? *Choose one.*
+**15.** A delete button in the orders widget calls `delete_order`. The tool is marked as app-only, so the model never sees it. A reviewer asks who else could delete an order. What should the team do before the release? *Choose one.*
 
-- **A.** No: the server must still check the role, then confirm the delete, as anyone can call the tool
-- **B.** Yes: a tool the model can't see can only be called from the widget, which shows the button to admins only
-- **C.** Yes, as long as the widget itself checks the user's role before it shows the delete button to them
-- **D.** No: app-only tools are refused by ChatGPT, so the delete button must be removed from the widget
+- **A.** Check the role on the server at each call, and ask for a yes
+- **B.** Nothing more, because only the widget can call this tool now
+- **C.** Let the widget check the role before it shows the button
+- **D.** Offer the tool to the model too, so that each delete is seen
 
 ### Answers
 
@@ -291,19 +291,19 @@ Deploy, then give me a test checklist for Claude (web and Desktop) and ChatGPT c
 
 **8. B.** The colour is how a packer finds the box, so it has to stay the same in dark mode (constraint 2). The written size helps those who can't tell the colours apart (constraint 3). (A) is the rule for the rest of the widget. But then nothing on the screen matches the stickers. (C) copies the boxes, and leaves out the packers who can't tell red from green. (D) takes the colour away in the evening, when the packers still need it. *Domain 2, Applications and Integration (2.2 Application Boundary and Surface Behavior). Read:* [20.3 How does a tool get a screen?](https://agentfactory.panaversity.org/building-ai-workers/mcp-apps/how-an-mcp-app-works/)
 
-**9. A.** A tool links to its screen through its metadata, which names the `ui://` resource. (B) blames a cache, but reconnecting doesn't add a link the tool never declared, (C) invents a rule, since the widget comes from the tool's metadata whatever the result holds, and (D) is about list changes, not rendering. *Domain 8, Tools and MCP (8.2 MCP Server Development and Integration). Read:* [20.3 How does a tool get a screen?](https://agentfactory.panaversity.org/building-ai-workers/mcp-apps/how-an-mcp-app-works/)
+**9. A.** A tool points to its page through its metadata, and the app looks there. Without that link, the app has a tool that returns data and a page that nobody asks for. (B) is a real cause after a change to a tool, but here the connector was removed and added again. (C) matters when the page opens and stays empty, because the page reads its data from the result. (D) explains missing pictures in a page that does appear. *Domain 8, Tools and MCP (8.2 MCP Server Development and Integration). Read:* [20.3 How does a tool get a screen?](https://agentfactory.panaversity.org/building-ai-workers/mcp-apps/how-an-mcp-app-works/)
 
 **10. D.** Non-interactive runs use print mode with machine-readable output and a narrow set of allowed tools. (A) gives the pipeline free text to scrape and sets no tool limit, (B) removes every guard on an unwatched job, and (C) gives an unwatched job far more tools than fixing lint needs. *Domain 3, Claude Code (3.1 Claude Code Operation). Read:* [12.7 The same agent outside the app](https://agentfactory.panaversity.org/building-ai-workers/agentic-coding/outside-the-app/)
 
 **11. D.** Text you didn't write is shown as text. (A) is a fragile blocklist, (B) hides real customers, and (C) asks the model to do a security job. *Domain 7, Security and Safety (7.1 Prompt Injection and Jailbreak Defense). Read:* [20.7 What if the data holds page code?](https://agentfactory.panaversity.org/building-ai-workers/mcp-apps/untrusted-text-on-the-screen/)
 
-**12. C.** A thread on your own computer runs only while that computer is awake with Remote Control on. (A) doesn't happen on its own, (B) is true only of cloud threads, and (D) is false: the thread pauses and nothing is lost. *These app details were checked against Anthropic's docs in December 2026, and the app's names may change.* *Domain 3, Claude Code (3.1 Claude Code Operation). Read:* [12.6 Many sessions at once: a coordinator, threads and side chats](https://agentfactory.panaversity.org/building-ai-workers/agentic-coding/many-sessions/)
+**12. C.** A cloud thread doesn't need the laptop, and the fork has all that it needs. (A) works while the laptop is awake. With the lid closed, the thread pauses, and the phone shows no progress. (B) means fewer questions, but the thread still pauses with the laptop. (D) is right for work that needs files or accounts that are only on the laptop. Here two hours are lost for nothing. *These app details were checked against Anthropic's docs in December 2026, and the app's names may change.* *Domain 3, Claude Code (3.1 Claude Code Operation). Read:* [12.6 Many sessions at once: a coordinator, threads and side chats](https://agentfactory.panaversity.org/building-ai-workers/agentic-coding/many-sessions/)
 
 **13. B.** The model chooses screens through the tools' names and descriptions. (A) doubles the payload, (C) adds guidance far from the tools while their descriptions still mislead, and (D) is a Messages API setting, not something a server can set for Claude or ChatGPT. *Domain 6, Prompt and Context Engineering (6.2 Prompt Revision). Read:* [17.2 How does the model pick the right tool?](https://agentfactory.panaversity.org/building-ai-workers/connectors-and-mcp/a-tool-is-its-description/)
 
-**14. C.** Test the page on its own with sample data first, then in each client. (A) checks the code, not how the page behaves with real results, (B) tests by hand in one client with no fixed sample data, and (D) is one manual look. *Domain 4, Eval, Testing, and Debugging (4.1 Evaluation Design). Read:* [MCP Apps field guide F1, Testing a page](https://agentfactory.panaversity.org/building-ai-workers/mcp-apps/field-guide-mcp-apps/#f1-testing-a-page)
+**14. C.** With sample results, a test can bring the page into each state, and it runs the same way on every pull request. (A) is quick and worth having, but it reads the code and never shows a state. (B) is a good last check before a release. It needs a person each time, and an error state is hard to produce by hand. (D) shows whether the page looks right in one client, in the one state that it was in. *Domain 4, Eval, Testing, and Debugging (4.1 Evaluation Design). Read:* [MCP Apps field guide F1, Testing a page](https://agentfactory.panaversity.org/building-ai-workers/mcp-apps/field-guide-mcp-apps/#f1-testing-a-page)
 
-**15. A.** Hiding a tool from the model is not access control; the server checks every call, whoever sends it. (B) trusts the screen to protect a tool anyone with a token can call, (C) puts the check in code the user's browser runs, and (D) invents a ChatGPT rule and misses the real problem. *Domain 7, Security and Safety (7.2 Deterministic Guardrails and Least Privilege). Read:* [20.5 Does hiding a tool protect it?](https://agentfactory.panaversity.org/building-ai-workers/mcp-apps/hidden-is-not-protected/)
+**15. A.** Anyone with a token can call the tool, so the server has to check each call, and a delete needs a yes. (B) takes the app-only mark for a lock. The mark shortens the model's tool list, and a script with a token can still send the call. (C) is good for the person, who sees only the buttons that work. But this check runs in the user's browser, and a direct call never meets it. (D) is right when people should also delete by typing a request. It adds a caller, and it still checks nobody. *Domain 7, Security and Safety (7.2 Deterministic Guardrails and Least Privilege). Read:* [20.5 Does hiding a tool protect it?](https://agentfactory.panaversity.org/building-ai-workers/mcp-apps/hidden-is-not-protected/)
 
 </details>
 

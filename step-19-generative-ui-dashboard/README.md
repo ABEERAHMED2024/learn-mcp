@@ -169,7 +169,7 @@ Summarize where generative UI worked well and where a fixed UI would have been b
 
 > Rotterdam Plants, in the Netherlands, sells plants to garden shops. Every morning at five, Stockroom's server makes the day's list of about 120 plants, with the price before any discount. It stays the same until evening. Clerks read it in Claude while they walk through the greenhouses. The connection there is weak: a call takes eight seconds, or fails.
 >
-> Each plant has a photo from its grower. The 90 growers keep the photos on their own websites, and new ones come every week.
+> Each plant has a photo from its grower. The 90 growers keep the photos on their own websites, and new photos come every week.
 >
 > Three screens in the loading hall show where the trucks are, ten hours a day. Nobody types there.
 >
@@ -211,52 +211,52 @@ Summarize where generative UI worked well and where a fixed UI would have been b
 
 **9.** A product name like `<script>…</script>` appears in a dashboard KPI card and runs. What is the right fix in the widget? *Choose one.*
 
-- **A.** Render names as text with React, never as raw HTML
-- **B.** Escape angle brackets in names when they are saved
-- **C.** Limit product names to 40 characters when they are imported
-- **D.** Strip script tags from names with a regex first
+- **A.** Show names as plain text through React, not as HTML
+- **B.** Escape the angle brackets when a name is saved
+- **C.** Refuse a name longer than 40 characters on import
+- **D.** Remove script tags from each name with a pattern
 
 **10.** The dashboard works well in Claude. In ChatGPT, the model uses one widget for every question. What should the team do first? *Choose one.*
 
-- **A.** Rewrite every tool description at once to name ChatGPT's widget style
-- **B.** Switch the widgets to ChatGPT's own Apps SDK calls in that client
-- **C.** Add a note to each tool result telling ChatGPT which widget fits best
-- **D.** Run the eval prompts in ChatGPT, then fix descriptions where it fails
+- **A.** Name ChatGPT's widgets in the description of every tool
+- **B.** Use ChatGPT's own widget calls when that app connects
+- **C.** Add the name of the best widget to each tool's result
+- **D.** Run the eval prompts there, and repair what they show
 
-**11.** This bootcamp's `CLAUDE.md` holds a single line, `@AGENTS.md`. What does that line do when Claude Code starts a session in the repo? *Choose one.*
+**11.** A team keeps its rules in `AGENTS.md`, for Codex and Claude Code. Yesterday someone added a `CLAUDE.md` with two rules that only Claude Code needs. Since then, Claude Code no longer follows the other rules. What should the team do? *Choose one.*
 
-- **A.** It asks Claude to hand step work to a subagent named AGENTS defined in the repo
-- **B.** It imports the contents of `AGENTS.md` into the instructions Claude Code loads
-- **C.** It links `AGENTS.md`, which Claude opens only when a prompt asks it to read it
-- **D.** It marks `AGENTS.md` as protected, so Claude Code asks before it edits the file
+- **A.** Copy the rules from `AGENTS.md` into `CLAUDE.md`
+- **B.** Put the line `@AGENTS.md` at the top of `CLAUDE.md`
+- **C.** Write "See also `AGENTS.md`" at the top of `CLAUDE.md`
+- **D.** Delete `CLAUDE.md`, and move its two rules to `AGENTS.md`
 
-**12.** A designer sends a screenshot of how the sales dashboard should look. The developer wants Claude Code to match it in the React widget. What is the best way to give Claude the design? *Choose one.*
+**12.** A designer sends a picture of the new dashboard. The widget library already has twelve components. Last time, Claude Code built five new ones that did the same work as old ones. How should the developer start? *Choose one.*
 
-- **A.** Attach the screenshot to the prompt, and ask for a plan that maps it to components
-- **B.** Upload it to an image host first, then paste its link so Claude can open it later
-- **C.** Ask Claude to generate the widget, then attach the screenshot to review it after
-- **D.** Save it in the repo and mention its file name, without asking for a plan first
+- **A.** Attach the picture, and ask first for a plan that names a component for each part
+- **B.** Attach the picture, ask for the code, and compare the finished screen with it
+- **C.** Describe each part of the picture in words, and list the twelve components
+- **D.** Ask for a first version from the brief, and attach the picture for the corrections
 
-**13.** "How did we do last quarter?" should reliably produce the same kind of screen. How should the team connect this intent to the building blocks? *Choose one.*
+**13.** Users ask "How did we do last quarter?" in many different words, and each should get the same kind of screen. Other questions should stay open to new screens. How should the team connect this one intent to its widgets? *Choose one.*
 
-- **A.** Map the intent to a skill naming the tools to call with the widgets to use, tested in the eval
-- **B.** Add the phrase to every widget's description, so the model links it to all of them
-- **C.** Hard-code the question in the server, so that exact phrase returns a saved dashboard every time
-- **D.** Let the model decide each time, as generative UI means that no fixed mapping is needed at all
+- **A.** With a skill that names the tools and the widgets for it
+- **B.** With the question as an example in each widget's description
+- **C.** With a saved dashboard that the server returns for that sentence
+- **D.** With no fixed link, so that the model picks the parts each time
 
-**14.** The model composes a dashboard by sending a layout of widget types and their data. What should the server accept? *Choose one.*
+**14.** The model composes a dashboard: it sends a layout of widgets with their data. The library has nine approved widgets. Now and then the model sends a widget name that doesn't exist, or a chart without numbers. What should the server accept? *Choose one.*
 
-- **A.** Any layout the model sends, as the widgets all run in a sandbox and can't cause any harm there
-- **B.** Any widget type, as long as its name starts with `ui://`, which proves the server made it
-- **C.** Raw HTML from the model, so that it can add a widget the library doesn't have yet
-- **D.** Only approved widget types, checked against a Zod schema, with anything else falling back to text
+- **A.** Any layout, because the page runs in the app's sandbox
+- **B.** Any layout in which each widget's name starts with `ui://`
+- **C.** HTML for the missing widgets, after a filter has cleaned it
+- **D.** Only the nine widgets with valid data, and text for the rest
 
-**15.** A margin column should be visible only to admins, but members see it in the dashboard. Where should the fix go? *Choose one.*
+**15.** Only admins may see the margin of a product. The sales dashboard shows it to everybody. Where should the repair go? *Choose one.*
 
-- **A.** In the widget, which hides the margin column when the user's role is `member`
-- **B.** In the server's tool, which leaves margin out unless the caller's role allows it
-- **C.** In the skill, which tells the model not to show the margin column to users with the member role
-- **D.** In the widget's CSS, which makes the margin column invisible for everyone but admins
+- **A.** In the widget, which hides the column from other roles
+- **B.** In the tool, which leaves the margin out for other roles
+- **C.** In the skill, which tells the model who may see margins
+- **D.** In a second tool, which is hidden from the model's list
 
 ### Answers
 
@@ -279,19 +279,19 @@ Summarize where generative UI worked well and where a fixed UI would have been b
 
 **8. C.** The page may load only from addresses it declares. One address is enough when Stockroom copies each new photo there. (A) needs no address at all, and it is right for a few pictures that stay the same. These change every week, so the widget would need a release each time. (B) puts 90 outside addresses on the page's list. Each one is a place to which the page can send what it shows. (D) puts 120 images into one answer. On a weak connection, the whole list would then wait for its photos, or fail. *Domain 8, Tools and MCP (8.2 MCP Server Development and Integration). Read:* [20.6 What can the page reach?](https://agentfactory.panaversity.org/building-ai-workers/mcp-apps/the-sandbox/)
 
-**9. A.** Text you didn't write is rendered as text. (B) fixes the wrong layer and changes stored data, (C) still leaves room for a short script, and (D) is a filter that misses other ways to run code, such as event attributes. *Domain 7, Security and Safety (7.1 Prompt Injection and Jailbreak Defense). Read:* [20.7 What if the data holds page code?](https://agentfactory.panaversity.org/building-ai-workers/mcp-apps/untrusted-text-on-the-screen/)
+**9. A.** React shows the characters as they are, so no name can run as code, whatever it holds. (B) changes the stored name, so every other place that shows it gets strange signs. A new way into the database could also forget it. (C) is a sensible limit for a layout, but a short name can hold a script too. (D) misses other ways to run code, such as an image tag with an event on it. *Domain 7, Security and Safety (7.1 Prompt Injection and Jailbreak Defense). Read:* [20.7 What if the data holds page code?](https://agentfactory.panaversity.org/building-ai-workers/mcp-apps/untrusted-text-on-the-screen/)
 
-**10. D.** Evaluate in each client and fix what the evidence shows. (A) rewrites everything before knowing which tools fail, (B) swaps the standard API for a client-only one, and (C) stuffs guidance into results instead of measuring and fixing descriptions. *Domain 4, Eval, Testing, and Debugging (4.1 Evaluation Design). Read:* [20.15 How do the pieces fit together?](https://agentfactory.panaversity.org/building-ai-workers/mcp-apps/how-the-pieces-fit/)
+**10. D.** The prompts show which questions go to the wrong widget, and then a few descriptions can be repaired and tested in both apps. (A) changes every tool before anybody knows which ones fail. It could also make Claude choose worse. (B) is right only for something that the standard can't do. A second way to show widgets must be built and tested apart. (C) comes too late, because the model has already chosen the tool and its widget. *Domain 4, Eval, Testing, and Debugging (4.1 Evaluation Design). Read:* [20.15 How do the pieces fit together?](https://agentfactory.panaversity.org/building-ai-workers/mcp-apps/how-the-pieces-fit/)
 
-**11. B.** An `@path` line in `CLAUDE.md` imports that file, so the rules in `AGENTS.md` load at the start of every session. (A) confuses it with subagents, (C) understates it, and (D) is a job for permission rules, not imports. *Domain 3, Claude Code (3.2 Claude Code Customization and Extension). Read:* [12.4 Rules the agent reads](https://agentfactory.panaversity.org/building-ai-workers/agentic-coding/rules-the-agent-reads/)
+**11. B.** With a `CLAUDE.md` in the folder, Claude Code reads that file instead of `AGENTS.md`. The `@` line brings the whole of `AGENTS.md` in at the start of each session. (A) works today, but then two copies have to be changed each time, and soon they differ. (C) only tells Claude that the file exists. It may open the file, or not. (D) is right when every rule is for both tools. Here Codex would get two rules that aren't meant for it. *Domain 3, Claude Code (3.2 Claude Code Customization and Extension). Read:* [12.4 Rules the agent reads, "What if the project also has a CLAUDE.md?"](https://agentfactory.panaversity.org/building-ai-workers/agentic-coding/rules-the-agent-reads/#what-if-the-project-also-has-a-claudemd)
 
-**12. A.** Claude Code accepts images, and a plan checks its reading before code is written. (B) adds a step and may not be reachable, (C) shows the design only after the code is written, and (D) gives the image but skips the plan that catches a misreading. *Domain 3, Claude Code (3.1 Claude Code Operation). Read:* [12.3 Permissions, and plan before you act](https://agentfactory.panaversity.org/building-ai-workers/agentic-coding/permissions-and-plan/)
+**12. A.** The plan shows which old component each part will use, and the developer can correct it before any code exists. (B) is quick, and right for a page with no library to fit into. Here the extra components would be found only after they are built. (C) names the components, but words lose the distances and sizes that the picture shows. (D) is right when the design isn't ready yet. Here Claude would build a guess first, and then build it again. *Domain 3, Claude Code (3.1 Claude Code Operation). Read:* [12.3 Permissions, and plan before you act](https://agentfactory.panaversity.org/building-ai-workers/agentic-coding/permissions-and-plan/)
 
-**13. A.** Intent over navigation still needs a plan: a skill gives the steps, and the eval checks them. (B) makes every widget match, (C) breaks on any other wording, and (D) leaves the result to chance. *Domain 8, Tools and MCP (8.3 Capability Mechanism Selection). Read:* [20.15 How do the pieces fit together?](https://agentfactory.panaversity.org/building-ai-workers/mcp-apps/how-the-pieces-fit/)
+**13. A.** The model finds the skill by its meaning, whatever the words are, and the steps lead to the same tools and widgets. An eval with several wordings can prove it. (B) helps the model to find one widget. With the same example in all of them, it can't tell them apart. (C) is safe for one exact sentence, but users ask in many ways. (D) is right for the open questions. For this one, the screen would change from day to day. *Domain 8, Tools and MCP (8.3 Capability Mechanism Selection). Read:* [20.15 How do the pieces fit together?](https://agentfactory.panaversity.org/building-ai-workers/mcp-apps/how-the-pieces-fit/)
 
-**14. D.** Composing from approved parts keeps screens safe and predictable, and a schema enforces the list. (A) trusts the sandbox for everything, (B) accepts any name, and (C) moves to open screens, which this step doesn't use. *Domain 6, Prompt and Context Engineering (6.3 Structured Output and Defensive Parsing). Read:* [20.10 Should the AI design the screen?](https://agentfactory.panaversity.org/building-ai-workers/mcp-apps/screens-the-ai-designs/)
+**14. D.** A schema checks each part, so a wrong one becomes a short text and the rest of the screen still works. (A) counts on the sandbox, which limits what a page can reach. It doesn't repair a widget that is missing or empty. (B) checks how a name is written, and a wrong name can be written like that too. (C) gives the model more freedom, and it suits a tool for free drawings. A filter can miss something, and the screen no longer comes from approved parts. *Domain 6, Prompt and Context Engineering (6.3 Structured Output and Defensive Parsing). Read:* [20.10 Should the AI design the screen?](https://agentfactory.panaversity.org/building-ai-workers/mcp-apps/screens-the-ai-designs/)
 
-**15. B.** Data a user may not see is never sent to them; the server decides by role. (A) sends the data and trusts the page to hide it, (C) asks the model to enforce a rule, and (D) still sends the data. *Domain 7, Security and Safety (7.2 Deterministic Guardrails and Least Privilege). Read:* [20.4 Who does a click act as?](https://agentfactory.panaversity.org/building-ai-workers/mcp-apps/who-a-click-acts-as/)
+**15. B.** The server reads the role from its own records, and what it never sends can't be seen. (A) gives a clean screen, but the page still receives the margin, and so does the model. (C) can explain the rule to the model. It doesn't enforce it, and the data has already been sent. (D) keeps the list short, but hiding a tool doesn't protect it. Anybody with a token can still call it by its name. *Domain 7, Security and Safety (7.2 Deterministic Guardrails and Least Privilege). Read:* [20.5 Does hiding a tool protect it?](https://agentfactory.panaversity.org/building-ai-workers/mcp-apps/hidden-is-not-protected/)
 
 </details>
 
