@@ -129,147 +129,185 @@ Create a release checklist covering versioning, changelog, gradual rollout, roll
 
 > 🖥️ **[Answer these questions on their own page](https://panaversity.github.io/learn-mcp/practice/step-18.html)**: a case stays on the screen beside its questions, and you see the answer and the reasons after each one.
 
-> 📝 **Practice in the CCDV-F 1.1 style.** Fifteen scenario questions, written like the exam's: each has four options and one right answer. Answer them on your own, without AI and without your code open, in about two minutes each. Write your answers on one line in this step's `NOTES.md` (for example `Practice: 1 B, 2 D, 3 A, …`) before you open the answers, then mark them. They were written for this bootcamp, so they are not the exam's own questions, and they aren't graded: they add nothing to this step's submission checklist. If you miss one, read the book section its answer names. [Step 22](../step-22-know-the-exam/) brings your scores together by exam domain. Once you have answered on your own, you can also practise with the [practice-questions skill](../docs/practice-questions.md): ask it for `practice questions for step 18` and it asks one question at a time, marks your answer from the key and explains it, offers this step's book quiz questions, and can write new questions on the step's topics. In a class, practice questions are home work.
+> 📝 **Practice in the CCDV-F 1.1 style.** Fifteen questions, written like the exam's: each has four options and one right answer. The first eight are on two cases about Stockroom's customers, four on each: read the case, and look for the fact or the constraint that decides each question. The other seven stand alone. Answer them on your own, without AI and without your code open, in about two minutes each. Write your answers on one line in this step's `NOTES.md` (for example `Practice: 1 B, 2 D, 3 A, …`) before you open the answers, then mark them. They were written for this bootcamp, so they are not the exam's own questions, and they aren't graded: they add nothing to this step's submission checklist. These questions were renewed on 27 December 2026, so if you answered them before that day, answer them again before you run step 22's scorer. If you miss one, read the book section its answer names. [Step 22](../step-22-know-the-exam/) brings your scores together by exam domain. Once you have answered on your own, you can also practise with the [practice-questions skill](../docs/practice-questions.md): ask it for `practice questions for step 18` and it asks one question at a time, marks your answer from the key and explains it, offers this step's book quiz questions, and can write new questions on the step's topics. In a class, practice questions are home work.
 
-**1.** A team deploys straight to production from a laptop with `cf deploy`. A broken release reaches every client. Which pipeline change prevents this? *Choose one.*
+#### Case 1: The Wednesday release
 
-- **A.** Deploy at a quiet time of day, so fewer customers meet a broken release
-- **B.** Ask a second developer to watch the logs for ten minutes after every deploy
-- **C.** Deploy from CI only after the checks pass, to staging first, then production
-- **D.** Deploy from the laptop, but run the tests locally just before each deploy
+> You release Stockroom's server every Wednesday at 15:00. CI builds a commit once, deploys that build to staging, and later deploys the same build to production. Sana, Stockroom's product lead, approves each release by its commit.
+>
+> This week's release holds three things. The first is a new look for the sales table. The second is a new discount rule, which customers expect today. It has no flag to turn it off. The third is that `export_orders` is removed. Stockroom's website now makes that file, and customers were told in November.
+>
+> The new version keeps discounts in a new table. The database copies each one to the old column, `orders.discount`, where last week's version reads it. The copying slows down every order, so it should end as soon as the rules allow.
+>
+> **Constraints**
+>
+> 1. For two days after a release, you must be able to go back to the version before it. Later faults are repaired with a new release.
+> 2. A release stops if fewer eval prompts pass than for the last release.
 
-**2.** A learner tells a thread: "Remember that my Neon project is in the Singapore region and staging uses the branch `step-18-staging`." A week later, a new cloud thread needs those facts. Where does it find them? *Choose one.*
+**1.** At 14:50 on Wednesday, a new commit reaches the main branch. It corrects a spelling mistake in the README. Sana gave her approval in the morning. What should go to production at 15:00? *Choose one.*
+
+- **A.** Nothing, until Sana has approved the new commit
+- **B.** The build that Sana approved in the morning
+- **C.** A new build, once it has passed all the tests
+- **D.** A new build, since only the README is different
+
+**2.** An hour after the release, customers report that the new discounts are wrong. What should you do first? *Choose one.*
+
+- **A.** Roll back to last week's version
+- **B.** Send a fix through the pipeline
+- **C.** Go back to an earlier database copy
+- **D.** Turn off the new discount rule
+
+**3.** Last week, 30 of 30 eval prompts passed. Today, this is the result on staging.
+
+```text
+29 of 30 passed
+FAILED  12  "Give me all of May's orders as a file"
+            expected tool: export_orders
+            Claude called no tool, and named the website's export page
+```
+
+What should you do about prompt 12? *Choose one.*
+
+- **A.** Reword the other tools until Claude picks one of them
+- **B.** Put `export_orders` back, and stop the release for today
+- **C.** Change what it expects, in a reviewed change of its own
+- **D.** Leave it as it is, and accept 29 of 30 for this release
+
+**4.** When should a migration remove the old discount column? *Choose one.*
+
+- **A.** Two weeks after this release, or later
+- **B.** Today, just before the new version runs
+- **C.** With the next release, a week from now
+- **D.** Today, as soon as the new version runs
+
+#### Case 2: Toys before the holidays
+
+> Dhaka Toys, a wholesaler in Bangladesh, uses Stockroom's server. Its 40 sales people take orders in ChatGPT. Its three office workers read reports in Claude. Dhaka has its own Neon database. The other customers share one, and the same Worker serves everybody.
+>
+> The tool `book_delivery` calls a local courier. The courier has one kind of key and no test service. Each booking it accepts sends a van within the hour.
+>
+> All staff still connect to the server's `workers.dev` address. Stockroom is getting an address under its own name.
+>
+> **Constraints**
+>
+> 1. From 1 to 24 December, Dhaka's staff must not have to sign in again or learn anything new.
+> 2. The full manual test plan takes one hour for each AI app. You have one hour for each release.
+> 3. New code must also run on the tables as they were before its migration.
+
+**5.** On 3 December, the new address is ready and tested. What should you do about Dhaka's staff? *Choose one.*
+
+- **A.** Let the new address accept the old address's tokens
+- **B.** Keep both addresses, and move the staff later
+- **C.** Redirect every call from the old address to the new
+- **D.** Move the staff tonight, while nobody is working
+
+**6.** A release has a new look for the report widget and a new description for `add_order_line`. How should you use the time for manual tests? *Choose one.*
+
+- **A.** Test the orders in ChatGPT and the reports in Claude
+- **B.** Open every widget once in each app, and skip the prompts
+- **C.** Run the full plan in ChatGPT, where most staff work
+- **D.** Run the full plan in Claude, the main test client
+
+**7.** Staging has to test `book_delivery` before each release. What should staging use for the courier? *Choose one.*
+
+- **A.** Production's key, with each test booking cancelled
+- **B.** No courier, with the first test made in production
+- **C.** A stand-in that gives the same answers as the courier
+- **D.** A second key from the courier, kept for staging only
+
+**8.** Two other customers can't take orders until today's release is live. Its migration ran on the shared database, but it stopped on Dhaka's, because 14 rows break a new rule. What should you do first? *Choose one.*
+
+- **A.** Edit the migration, then run it again on both databases
+- **B.** Undo the migration, then plan a new release for tomorrow
+- **C.** Deploy the new code, then repair Dhaka's 14 rows
+- **D.** Repair Dhaka's 14 rows, then deploy the new code
+
+#### Single questions
+
+**9.** A learner tells a thread: "Remember that my Neon project is in the Singapore region and staging uses the branch `step-18-staging`." A week later, a new cloud thread needs those facts. Where does it find them? *Choose one.*
 
 - **A.** In project memory, whose `MEMORY.md` index each new cloud thread reads at the start
 - **B.** In the old thread's own notes, which stay with that thread and aren't shared
 - **C.** In the repo's `CLAUDE.md`, which the thread edited and then committed on its own
 - **D.** In the old thread's transcript, which every new thread reads in full when it starts
 
-**3.** A new release breaks `create_order` for half of users. What is the fastest safe response? *Choose one.*
-
-- **A.** Write a hotfix and send it through the full pipeline before anything else
-- **B.** Roll back to the previous version, then fix the bug through the pipeline
-- **C.** Disable the `create_order` tool for everyone until the bug is found
-- **D.** Deploy the last commit again with a cache purge, in case a stale build was served
-
-**4.** The server works in Claude. In ChatGPT, one widget shows no data and a tool is never chosen. What does this tell the team? *Choose one.*
-
-- **A.** ChatGPT needs its own server build, kept on a separate branch for its users
-- **B.** ChatGPT caches tool lists, so reconnecting the app will fix both problems
-- **C.** Each AI app must be tested separately, with a written test plan for each
-- **D.** The tool's annotations are wrong, since annotations decide what ChatGPT calls
-
-**5.** A teammate stores the Stripe secret key as a plain text binding in `cloudflare.config.ts`, separate for staging and production. What should change? *Choose one.*
+**10.** A teammate stores the Stripe secret key as a plain text binding in `cloudflare.config.ts`, separate for staging and production. What should change? *Choose one.*
 
 - **A.** Nothing, because the file has separate sections for each environment
 - **B.** Store it as a Worker secret per environment, not in a committed file
 - **C.** Store it in the source code, behind an `if` statement for each environment
 - **D.** Store it in KV, so it can be changed without redeploying the server
 
-**6.** A new release changes `list_orders` from returning `customer` to `customer_name`. A client's saved prompts start failing. What release practice would have helped? *Choose one.*
-
-- **A.** Keep the old field for a while, and announce the change
-- **B.** Bump the server version, so clients see a release
-- **C.** Rename the field back after users complain, and keep both names forever
-- **D.** Update the tool description, so the model uses the new name
-
-**7.** After each release, the team watches the error rate and tool-call durations for an hour. What is this for? *Choose one.*
+**11.** After each release, the team watches the error rate and tool-call durations for an hour. What is this for? *Choose one.*
 
 - **A.** To tune the autoscaling limits for the new release
 - **B.** To set the alert thresholds for the next release
 - **C.** To find the slowest tool so it can be optimised in the next sprint
 - **D.** To decide early whether to roll back the release
 
-**8.** A custom domain is added for production. A client still sends tokens issued for the old `workers.dev` URL. What happens, and what does the team need to do? *Choose one.*
-
-- **A.** Nothing; tokens work on any URL that reaches the same Worker
-- **B.** The server must accept both audiences forever, so old tokens keep working
-- **C.** Clients reconnect, because the token audience changed with the URL
-- **D.** The server must issue new tokens itself and push them to each connected client
-
-**9.** A staging deploy runs the eval set through the Claude API's MCP connector. The API key used is the team lead's personal admin key. What should the team use instead? *Choose one.*
+**12.** A staging deploy runs the eval set through the Claude API's MCP connector. The API key used is the team lead's personal admin key. What should the team use instead? *Choose one.*
 
 - **A.** The lead's key, stored as an encrypted CI secret and rotated each month
 - **B.** A shared team admin key, kept in the company's password manager vault
 - **C.** A key in a git-ignored `.env` file, which the CI job reads at build time
 - **D.** A key scoped to the eval workspace, stored as a CI secret and rotated
 
-**10.** A team's release checklist for deploying and testing the server should be used the same way by every developer in Claude Code, and updated through review. Where should it live? *Choose one.*
+**13.** A team's release checklist for deploying and testing the server should be used the same way by every developer in Claude Code, and updated through review. Where should it live? *Choose one.*
 
 - **A.** As a skill in the repository's `.claude/skills/` folder, reviewed like any other change
 - **B.** In each developer's `~/.claude/skills/` folder, synced from a team template
 - **C.** In a wiki page the team links from `CLAUDE.md`, edited by whoever releases
 - **D.** In a hook that prints the checklist whenever a session in this repository starts
 
-**11.** Staging and production share one KV namespace and one Neon branch. A staging test overwrote production settings. What should change? *Choose one.*
+**14.** Staging and production share one KV namespace and one Neon branch. A staging test overwrote production settings. What should change? *Choose one.*
 
 - **A.** `cf` modes, each with its own bindings and secrets, pointing at its own Neon branch
 - **B.** Prefix every staging key with `staging:`, so both environments can keep sharing the same namespace
 - **C.** Run the staging tests only at night, when production has few users and little of its data changes
 - **D.** Deploy staging to a second Cloudflare account, and copy production's resource IDs into it
 
-**12.** A team wants a new version to reach 10 percent of requests first, then everyone if it behaves. What does Cloudflare offer? *Choose one.*
-
-- **A.** Deploy to a second Worker with a different name and ask 10 percent of users to switch connectors
-- **B.** Upload the new version, deploy it gradually beside the old one, then raise it or roll back
-- **C.** Deploy to everyone and turn on the new code for 10 percent of users with a flag in Workers KV
-- **D.** Deploy at night, when about 10 percent of users are active, and check the logs in the morning
-
-**13.** What should the manual cross-client test plan record for each release? *Choose one.*
-
-- **A.** A single run in Claude, as the other clients use the same model and will choose the same tools
-- **B.** Only the prompts that failed in the last release, so that the plan stays short and quick to run
-- **C.** A note that the automated eval passed, as it already runs the prompts against the server
-- **D.** The same prompts in claude.ai, Claude Desktop and ChatGPT, with the tool, the widget and screenshots
-
-**14.** Right after a production deploy, what quick check shows the server really works? *Choose one.*
+**15.** Right after a production deploy, what quick check shows the server really works? *Choose one.*
 
 - **A.** Opening the Worker's URL in a browser and checking that the page doesn't return a 500 error
 - **B.** A smoke test on production's `/mcp`: list tools, then make one read call as a test user
 - **C.** Checking that `cf deploy` printed a success message and a new version ID at the end
 - **D.** Waiting for a user to report a problem, as real use is the best test of production
 
-**15.** A release needs a new `customer_email` column. The team deploys the code first, and it fails until the migration runs. What order is safer? *Choose one.*
-
-- **A.** Deploy the code and the migration at the same moment, so neither runs for long without the other
-- **B.** Deploy the code first, but catch the database error in each tool until the column exists
-- **C.** Stop the Worker, run the migration, then deploy the code and start the Worker up again afterwards
-- **D.** Run a backward-compatible migration first, deploy the code, then remove old parts later
-
 ### Answers
 
 <details>
 <summary>Open the answers only after you have answered all fifteen</summary>
 
-**1. C.** CI gates each deploy on the checks and goes through staging. (A) and (B) don't stop a bad release, and (D) depends on someone remembering. *Domain 2, Applications and Integration (2.3 Configuration and SDLC Integration). Read:* [Field guide F6, Deploying to Cloudflare Workers](https://agentfactory.panaversity.org/building-ai-workers/connectors-and-mcp/field-guide-connectors/#f6-deploying-to-cloudflare-workers)
+**1. B.** The approved build already exists and is ready to deploy. The new commit isn't in it and can go out next week. (A) would be right if the deploy always took the newest commit. Here the approved build is still there, and customers expect the new rule today. (C) has the tests but not the approval, which Sana gave for another commit. (D) deploys a commit that nobody approved. Small changes need an approval too. *Domain 2, Applications and Integration (2.3 Configuration and SDLC Integration). Read:* [15.8 Human approval, scaled by risk](https://agentfactory.panaversity.org/building-ai-workers/code-review/approval-scaled-by-risk/)
 
-**2. A.** Asking Claude to remember saves a note to project memory, and each new cloud thread reads its `MEMORY.md` index at the start. (B) ignores project memory, (C) is the repo's rules file, which Claude should not commit to, and (D) would waste context. *These app details were checked against Anthropic's docs in December 2026, and the app's names may change.* *Domain 3, Claude Code (3.2 Claude Code Customization and Extension). Read:* [12.6 Many sessions at once: a coordinator, threads and side chats](https://agentfactory.panaversity.org/building-ai-workers/agentic-coding/many-sessions/)
+**2. A.** It stops the wrong discounts at once, and last week's version still finds its data in the old column. The new look can wait for the next release. (B) is the next step. Until the fix is approved and live, customers keep getting wrong discounts. (C) would lose the orders that came in since then, and the wrong rule would still run. (D) is the usual first step, because it leaves the rest of a release in place. This rule has no flag, so nothing can turn it off. *Domain 2, Applications and Integration (2.3 Configuration and SDLC Integration). Read:* [15.9 After the merge](https://agentfactory.panaversity.org/building-ai-workers/code-review/after-the-merge/)
 
-**3. B.** A rollback restores the last good version at once. (A) is safe but slow while half of users stay broken, (C) breaks the half of users it still worked for, and (D) guesses at a stale build instead of restoring the last good version. *Domain 2, Applications and Integration (2.3 Configuration and SDLC Integration). Read:* [Field guide F6, Deploying to Cloudflare Workers](https://agentfactory.panaversity.org/building-ai-workers/connectors-and-mcp/field-guide-connectors/#f6-deploying-to-cloudflare-workers)
+**3. C.** The tool was removed on purpose, and Claude's answer is now the right one. The expected result is out of date, so the eval set has to change. (A) makes Claude call a tool that can't make the file. (B) would be right if the tool had gone missing by mistake. A failed test usually means that the code is wrong, but not here. (D) breaks the rule for a release (constraint 2), and the prompt would fail again every week. *Domain 4, Eval, Testing, and Debugging (4.1 Evaluation Design). Read:* [17.6 How do you trust a connector an agent wrote?](https://agentfactory.panaversity.org/building-ai-workers/connectors-and-mcp/specify-generate-verify/)
 
-**4. C.** The same server behaves differently in different hosts, so each one is tested with its own plan. (A) forks the server before finding the cause, (B) guesses at a cache before finding the cause, and (D) misreads annotations, which describe side effects rather than drive tool choice. *Domain 2, Applications and Integration (2.2 Application Boundary and Surface Behavior). Read:* [MCP Apps field guide F1, Testing a page](https://agentfactory.panaversity.org/building-ai-workers/mcp-apps/field-guide-mcp-apps/#f1-testing-a-page)
+**4. C.** Last week's version reads the column, and you may go back to it for two days (constraint 1). After a week nobody needs the column, and the copying can end. (A) is careful, and it would be right if you might still go back in the second week. Here it slows down every order for another week. (B) breaks the version that is still running. This order is right for a migration that adds something. (D) leaves nothing to go back to: last week's version would fail at once. *Domain 2, Applications and Integration (2.4 Integration Resilience). Read:* [19.6 How do you change tables that are in use?](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/changing-the-tables-safely/)
 
-**5. B.** Secrets go in Worker secrets per environment. (A) and (C) commit it, and (D) puts a secret in a data store readable by the code paths that read KV. *Domain 7, Security and Safety (7.3 API Key and Credential Handling). Read:* [17.8 How do you put a connector online safely?](https://agentfactory.panaversity.org/building-ai-workers/connectors-and-mcp/securing-a-remote-server/)
+**5. B.** A token is made for one address, so a move means a new sign-in for everybody. That has to wait until after 24 December (constraint 1). (A) saves the sign-in, but it gives up the check that a token was made for this address. (C) sends tokens that were made for the old address, and the new one has to refuse them. The staff would still need to sign in. (D) is the simplest plan in a quiet month. Tomorrow, all 43 people would have to connect and sign in again. *Domain 8, Tools and MCP (8.2 MCP Server Development and Integration). Read:* [18.6 Is this token real, and is it for this connector?](https://agentfactory.panaversity.org/building-ai-workers/securing-connectors/a-token-made-for-one-door/)
 
-**6. A.** Changes that break clients need a transition and a clear notice. (B) signals a release but still breaks callers, (C) reacts too late, and (D) helps the model but not saved prompts or code that read the old field. *Domain 2, Applications and Integration (2.3 Configuration and SDLC Integration). Read:* [15.9 After the merge](https://agentfactory.panaversity.org/building-ai-workers/code-review/after-the-merge/)
+**6. A.** Each change is tested in the app where people use it, and two short parts fit in the hour (constraint 2). (B) checks the look, but not whether ChatGPT still picks the order tool. (C) uses the whole hour there, and nobody sees the new report in the office's app. (D) leaves out ChatGPT, where the sales people depend on the new description. *Domain 2, Applications and Integration (2.2 Application Boundary and Surface Behavior). Read:* [20.15 How do the pieces fit together?](https://agentfactory.panaversity.org/building-ai-workers/mcp-apps/how-the-pieces-fit/)
 
-**7. D.** Watching production right after a release is how you decide quickly to roll back. (A) tunes scaling that Workers handle for you, and (B) and (C) plan later work instead of acting on this release. *Domain 4, Eval, Testing, and Debugging (4.2 Failure-Mode Diagnosis). Read:* [17.10 How do you see what a connector did?](https://agentfactory.panaversity.org/building-ai-workers/connectors-and-mcp/watching-a-connector/)
+**7. C.** Any key books a real van, so staging needs something that only answers like the courier. (A) sends a van for each test, and it puts a production secret in staging. (B) means that a fault reaches Dhaka's customers before anybody has tried the tool. (D) is the usual way to keep two environments apart. This courier has no test service, so that key would send vans too. *Domain 2, Applications and Integration (2.3 Configuration and SDLC Integration). Read:* [17.8 How do you put a connector online safely?, "Where do the secrets live?"](https://agentfactory.panaversity.org/building-ai-workers/connectors-and-mcp/securing-a-remote-server/#where-do-the-secrets-live)
 
-**8. C.** A token's audience names the server's URL, so a new resource needs new tokens. (A) skips the audience check, (B) weakens it permanently, and (D) isn't how tokens are issued: clients get them by signing in. *Domain 8, Tools and MCP (8.2 MCP Server Development and Integration). Read:* [18.6 Is this token real, and is it for this connector?](https://agentfactory.panaversity.org/building-ai-workers/securing-connectors/a-token-made-for-one-door/)
+**8. C.** The new code also runs on Dhaka's old tables (constraint 3), so the two customers don't have to wait for the repair. (A) changes a file that has already run on one database. A migration that has run is never edited: a new one is added. (B) leaves two customers without orders for another day, though the release works on both databases. (D) is right when new code needs the new tables. Here it only keeps two customers waiting. *Domain 2, Applications and Integration (2.4 Integration Resilience). Read:* [19.6 How do you change tables that are in use?](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/changing-the-tables-safely/)
 
-**9. D.** Use a key with the least scope, kept as a CI secret and rotated. (A) still uses a personal admin key, (B) shares an admin key and keeps it outside CI, and (C) can't reach CI, since the file is never committed, and leaves the key on laptops. *Domain 7, Security and Safety (7.3 API Key and Credential Handling). Read:* [17.8 How do you put a connector online safely?](https://agentfactory.panaversity.org/building-ai-workers/connectors-and-mcp/securing-a-remote-server/)
+**9. A.** Asking Claude to remember saves a note to project memory, and each new cloud thread reads its `MEMORY.md` index at the start. (B) ignores project memory, (C) is the repo's rules file, which Claude should not commit to, and (D) would waste context. *These app details were checked against Anthropic's docs in December 2026, and the app's names may change.* *Domain 3, Claude Code (3.2 Claude Code Customization and Extension). Read:* [12.6 Many sessions at once: a coordinator, threads and side chats](https://agentfactory.panaversity.org/building-ai-workers/agentic-coding/many-sessions/)
 
-**10. A.** A project skill travels with the repo and changes through review. (B) drifts between laptops, (C) changes without review and sits outside the repo, and (D) shows the list at every session start instead of when a release is under way. *Domain 3, Claude Code (3.2 Claude Code Customization and Extension). Read:* [16.5 What a plugin bundles](https://agentfactory.panaversity.org/building-ai-workers/skills-and-plugins/what-a-plugin-bundles/)
+**10. B.** Secrets go in Worker secrets per environment. (A) and (C) commit it, and (D) puts a secret in a data store readable by the code paths that read KV. *Domain 7, Security and Safety (7.3 API Key and Credential Handling). Read:* [17.8 How do you put a connector online safely?](https://agentfactory.panaversity.org/building-ai-workers/connectors-and-mcp/securing-a-remote-server/)
 
-**11. A.** Each environment needs its own resources, so a mistake in one can't reach the other. (B) relies on every line of code getting the prefix right, (C) lowers the odds without removing the risk, and (D) copies production's IDs, so staging still writes to production. *Domain 2, Applications and Integration (2.3 Configuration and SDLC Integration). Read:* [Field guide F6, Deploying to Cloudflare Workers](https://agentfactory.panaversity.org/building-ai-workers/connectors-and-mcp/field-guide-connectors/#f6-deploying-to-cloudflare-workers)
+**11. D.** Watching production right after a release is how you decide quickly to roll back. (A) tunes scaling that Workers handle for you, and (B) and (C) plan later work instead of acting on this release. *Domain 4, Eval, Testing, and Debugging (4.2 Failure-Mode Diagnosis). Read:* [17.10 How do you see what a connector did?](https://agentfactory.panaversity.org/building-ai-workers/connectors-and-mcp/watching-a-connector/)
 
-**12. B.** Versions and gradual deployments split traffic between two versions, so a bad release reaches few users. (A) makes users do the rollout, (C) ships the new code to everyone and relies on a flag, and (D) isn't a percentage rollout at all. *Domain 2, Applications and Integration (2.3 Configuration and SDLC Integration). Read:* [15.9 After the merge](https://agentfactory.panaversity.org/building-ai-workers/code-review/after-the-merge/)
+**12. D.** Use a key with the least scope, kept as a CI secret and rotated. (A) still uses a personal admin key, (B) shares an admin key and keeps it outside CI, and (C) can't reach CI, since the file is never committed, and leaves the key on laptops. *Domain 7, Security and Safety (7.3 API Key and Credential Handling). Read:* [17.8 How do you put a connector online safely?](https://agentfactory.panaversity.org/building-ai-workers/connectors-and-mcp/securing-a-remote-server/)
 
-**13. D.** Each client behaves differently, so the plan runs the same prompts in each and records what happened. (A) assumes clients behave the same, (B) misses new failures, and (C) skips what only a client shows. *Domain 4, Eval, Testing, and Debugging (4.1 Evaluation Design). Read:* [MCP Apps field guide F1, Testing a page](https://agentfactory.panaversity.org/building-ai-workers/mcp-apps/field-guide-mcp-apps/#f1-testing-a-page)
+**13. A.** A project skill travels with the repo and changes through review. (B) drifts between laptops, (C) changes without review and sits outside the repo, and (D) shows the list at every session start instead of when a release is under way. *Domain 3, Claude Code (3.2 Claude Code Customization and Extension). Read:* [16.5 What a plugin bundles](https://agentfactory.panaversity.org/building-ai-workers/skills-and-plugins/what-a-plugin-bundles/)
 
-**14. B.** A smoke test exercises the real path, sign-in and tools included, in seconds. (A) tests a page, not MCP, (C) proves the upload worked, not the server, and (D) lets users find the bugs. *Domain 4, Eval, Testing, and Debugging (4.2 Failure-Mode Diagnosis). Read:* [17.10 How do you see what a connector did?](https://agentfactory.panaversity.org/building-ai-workers/connectors-and-mcp/watching-a-connector/)
+**14. A.** Each environment needs its own resources, so a mistake in one can't reach the other. (B) relies on every line of code getting the prefix right, (C) lowers the odds without removing the risk, and (D) copies production's IDs, so staging still writes to production. *Domain 2, Applications and Integration (2.3 Configuration and SDLC Integration). Read:* [Field guide F6, Deploying to Cloudflare Workers](https://agentfactory.panaversity.org/building-ai-workers/connectors-and-mcp/field-guide-connectors/#f6-deploying-to-cloudflare-workers)
 
-**15. D.** Expand, then deploy, then contract keeps every running version working with the schema. (A) can't be done at the same moment across a database and the Workers, (B) hides errors instead of avoiding them, and (C) takes the service down. *Domain 2, Applications and Integration (2.3 Configuration and SDLC Integration). Read:* [19.6 How do you change tables that are in use?](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/changing-the-tables-safely/)
+**15. B.** A smoke test exercises the real path, sign-in and tools included, in seconds. (A) tests a page, not MCP, (C) proves the upload worked, not the server, and (D) lets users find the bugs. *Domain 4, Eval, Testing, and Debugging (4.2 Failure-Mode Diagnosis). Read:* [17.10 How do you see what a connector did?](https://agentfactory.panaversity.org/building-ai-workers/connectors-and-mcp/watching-a-connector/)
 
 </details>
 
