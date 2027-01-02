@@ -38,6 +38,18 @@ Connected as a custom MCP server (the connector shows as `step 03`).
 - **Prompts: no menu.** Typing `summarize_notes` as plain text gets "I checked the available Step-03 actions. There is no separate summarize_notes action" — it searched the **tools**, not the prompts, and then summarised with `list_notes` + `get_note` instead. The prompt is on the server (`prompts/list` returns it) but ChatGPT has no prompt picker to show it in. This is the second reason above, observed live.
 - **Notifications: not received.** ChatGPT never opens a `subscriptions/listen` stream, so `notifications/resources/list_changed` cannot reach it. It just re-asks `resources/list`. Expected, not a fault.
 
+### Claude Desktop (tested 2 January 2027)
+
+- **Tools: yes.** `list_notes` → `get_note` by ID works, and the trace is visible. `claude1.png` shows `List notes` and `Get note` running under "Used step 03 integration".
+- **Prompts: yes, completely.** `claude.png` shows the `Enter prompt inputs` dialog for `summarize_notes` — the description and the **Tag** field come straight from the prompt's `argsSchema`, so the host built a form from our schema. `claude1.png` shows it running: the prompt is read, the tools are called, and the answer comes back with the summary, follow-up actions and the list of notes used.
+- **Resources: no picker.** The `+` menu offers no note to attach, so a note cannot be added as a resource in Claude Desktop today — the same kind of client gap as ChatGPT's missing prompt menu, in the other direction. The note data is still fully reachable through the tools, and `resources/list` / `resources/read` were verified against the deployed server and used in ChatGPT (`chatgpt.png`).
+
+## One gap we found: `get_note` does not put the body in its text
+
+`get_note` returns `content[0].text` as `Note "<title>" (id: …, updated: …).` and puts the whole note, body included, in `structuredContent`. Claude Desktop shows the model the text block only, so the model answered *"it returned a title but no body"* — visible in `claude1.png`. That answer was accurate, not a storage bug: the body is stored, and `resources/read` returns the full text, which is why the attached resource answered correctly in ChatGPT (`chatgpt.png`).
+
+The lesson is that `structuredContent` is a bonus and `content[0].text` is the contract every client renders — a tool whose text says less than the answer works in one client and fails in another, and we watched that happen across two clients on the same server. The fix is one line: return `formatNoteText(note)` as the text, the same text `resources/read` already uses. We left the code unchanged for this step and recorded the finding here instead.
+
 ## Which primitive is each feature?
 
 | Feature | Primitive | Why it belongs there |
