@@ -1,6 +1,6 @@
-# Step 03 — Resources and Prompts
-
 `/mcp` URL: `https://learn-mcp-step-03.syedabeerahmed.workers.dev/mcp`
+
+# Step 03 — Resources and Prompts
 
 ## What this step added to the notes server
 
